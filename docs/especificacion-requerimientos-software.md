@@ -184,3 +184,59 @@ Aunque el despliegue inicial será local y centralizado, la arquitectura deberá
 - El progreso de proyectos y épicas se expresará mediante un indicador porcentual basado en la carga de trabajo completada.
 - El cumplimiento de plazos se considerará un indicador complementario cuando existan fechas de planificación definidas.
 
+# Características de los usuarios
+
+El sistema contempla distintos perfiles de usuario según sus responsabilidades y el nivel de acceso que poseen. Se distinguen los roles globales del sistema y los roles específicos asignados dentro de cada proyecto.
+
+## Administrador del sistema
+
+Usuario con privilegios administrativos a nivel global, responsable de la administración general del sistema.
+
+Sus capacidades incluyen:
+
+- Gestionar las cuentas de usuario.
+- Consultar y administrar los usuarios registrados.
+- Desactivar y eliminar cuentas.
+- Gestionar los roles y permisos globales.
+- Acceder a las funcionalidades administrativas del sistema.
+
+Este usuario no puede usar la capa de gestión de proyectos, solo es un administrador del sistema
+
+## Usuario registrado
+
+Usuario que dispone de una cuenta activa y puede utilizar las funcionalidades generales del sistema.
+
+Sus capacidades incluyen:
+
+- Gestionar su propia información de perfil.
+- Crear y administrar proyectos según sus permisos.
+- Participar en proyectos a los que haya sido incorporado.
+- Crear, modificar y administrar tareas según sus permisos.
+- Colaborar con otros miembros de un proyecto.
+
+## Miembro de proyecto
+
+Usuario registrado que forma parte de un proyecto y posee un rol específico dentro de este.
+
+Sus capacidades dependerán de los permisos asociados al rol asignado en el proyecto. Podrán contemplarse distintos niveles de participación, como administración, edición o consulta.
+
+Un mismo usuario podrá desempeñar diferentes roles en distintos proyectos, sin que estos modifiquen sus roles globales dentro del sistema.
+
+
+### Roles de miembro del proyecto
+
+Los proyectos dispondrán de un sistema de roles que permitirá controlar las capacidades y los permisos de los usuarios que participan en ellos.
+
+Se contemplan inicialmente los siguientes roles:
+
+- **Propietario:** responsable principal del proyecto. Dispone de permisos para administrar su configuración, gestionar miembros y roles, controlar sus elementos y realizar operaciones administrativas sobre el proyecto.
+
+- **Coordinador:** responsable de coordinar y organizar el trabajo del proyecto. Puede gestionar épicas, tareas, hitos, asignaciones y realizar seguimiento de su progreso.
+
+- **Colaborador:** participa en las actividades del proyecto. Puede crear y modificar tareas, actualizar estados y colaborar en la ejecución del trabajo, según los permisos establecidos.
+
+- **Observador:** dispone de acceso de consulta a la información del proyecto, incluyendo sus épicas, tareas, hitos y progreso, sin capacidad para modificar sus elementos.
+
+Los roles de proyecto serán independientes de los roles globales del sistema. Un usuario podrá tener diferentes roles en distintos proyectos.
+
+El propietario del proyecto será asignado automáticamente durante su creación y deberá existir al menos un propietario activo por proyecto.
