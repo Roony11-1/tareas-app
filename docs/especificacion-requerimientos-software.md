@@ -184,11 +184,11 @@ Aunque el despliegue inicial será local y centralizado, la arquitectura deberá
 - El progreso de proyectos y épicas se expresará mediante un indicador porcentual basado en la carga de trabajo completada.
 - El cumplimiento de plazos se considerará un indicador complementario cuando existan fechas de planificación definidas.
 
-# Características de los usuarios
+## Características de los usuarios
 
 El sistema contempla distintos perfiles de usuario según sus responsabilidades y el nivel de acceso que poseen. Se distinguen los roles globales del sistema y los roles específicos asignados dentro de cada proyecto.
 
-## Administrador del sistema
+### Administrador del sistema
 
 Usuario con privilegios administrativos a nivel global, responsable de la administración general del sistema.
 
@@ -202,7 +202,7 @@ Sus capacidades incluyen:
 
 Este usuario no puede usar la capa de gestión de proyectos, solo es un administrador del sistema
 
-## Usuario registrado
+### Usuario registrado
 
 Usuario que dispone de una cuenta activa y puede utilizar las funcionalidades generales del sistema.
 
@@ -214,7 +214,7 @@ Sus capacidades incluyen:
 - Crear, modificar y administrar tareas según sus permisos.
 - Colaborar con otros miembros de un proyecto.
 
-## Miembro de proyecto
+### Miembro de proyecto
 
 Usuario registrado que forma parte de un proyecto y posee un rol específico dentro de este.
 
@@ -240,3 +240,200 @@ Se contemplan inicialmente los siguientes roles:
 Los roles de proyecto serán independientes de los roles globales del sistema. Un usuario podrá tener diferentes roles en distintos proyectos.
 
 El propietario del proyecto será asignado automáticamente durante su creación y deberá existir al menos un propietario activo por proyecto.
+
+## Requisitos específicos
+
+### Interfaces de usuario
+
++ SPA en React, responsiva
++ Páginas principales
+    - Registro/Login
+    - Dashboard según rol
+    - Dashboard de proyecto
+    - Dashboard de tareas
+    - Panel administración de proyecto
+    - Panel de administración del sistema
++ Accesibilidad
+    - Fuente 12px, contraste suficiente
+    - Navegación por teclado
+
+### Interfaz de servidor
+
++ Endpoints RESTful JSON para: auth, proyectos, tareas, administración del sistema
++ Autenticación basada en JWT, de corta vigencia y refresh token
++ Validación de entradas para todos los Endpoints
+
+## Requisitos Funcionales
+
+### RF-1. Gestión de usuarios y autenticación
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RF-1.1** | El sistema debe permitir a un usuario autenticarse mediante nombre de usuario y contraseña. | Requisito | Alta/Esencial |
+| **RF-1.2** | El sistema debe permitir el cierre de sesión y la revocación de los tokens de autenticación. | Requisito | Alta/Esencial |
+| **RF-1.3** | El sistema debe permitir registrar nuevos usuarios mediante un formulario de registro. | Requisito | Alta/Esencial |
+
+### RF-2. Gestión de proyectos
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RF-2.1** | El sistema debe permitir crear proyectos. | Requisito | Alta/Esencial |
+| **RF-2.2** | El sistema debe permitir consultar los proyectos a los que pertenece un usuario. | Requisito | Alta/Esencial |
+| **RF-2.3** | El sistema debe permitir modificar la información y configuración de un proyecto, según los permisos del usuario. | Requisito | Alta/Esencial |
+| **RF-2.4** | El sistema debe permitir eliminar proyectos a sus propietarios. | Requisito | Media/Deseable |
+
+### RF-3. Administración de miembros y roles
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RF-3.1** | El sistema debe permitir al propietario incorporar miembros a un proyecto. | Requisito | Alta/Esencial |
+| **RF-3.2** | El sistema debe permitir al propietario retirar miembros de un proyecto. | Requisito | Alta/Esencial |
+| **RF-3.3** | El sistema debe permitir asignar y modificar los roles de los miembros de un proyecto. | Requisito | Alta/Esencial |
+| **RF-3.4** | El sistema debe restringir las operaciones disponibles según el rol asignado a cada miembro del proyecto. | Requisito | Alta/Esencial |
+
+### RF-4. Gestión de épicas
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RF-4.1** | El sistema debe permitir crear épicas asociadas a un proyecto. | Requisito | Alta/Esencial |
+| **RF-4.2** | El sistema debe permitir consultar las épicas de un proyecto. | Requisito | Alta/Esencial |
+| **RF-4.3** | El sistema debe permitir modificar la información de una épica. | Requisito | Media/Deseable |
+| **RF-4.4** | El sistema debe permitir eliminar épicas de un proyecto, respetando las restricciones de sus elementos asociados. | Requisito | Media/Deseable |
+
+### RF-5. Gestión de tareas y subtareas
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RF-5.1** | El sistema debe permitir crear tareas asociadas a un proyecto y, opcionalmente, a una épica. | Requisito | Alta/Esencial |
+| **RF-5.2** | El sistema debe permitir consultar las tareas de un proyecto. | Requisito | Alta/Esencial |
+| **RF-5.3** | El sistema debe permitir modificar la información de una tarea. | Requisito | Alta/Esencial |
+| **RF-5.4** | El sistema debe permitir eliminar tareas de un proyecto. | Requisito | Media/Deseable |
+| **RF-5.5** | El sistema debe permitir crear subtareas asociadas a una tarea principal. | Requisito | Media/Deseable |
+| **RF-5.6** | El sistema debe permitir consultar y modificar las subtareas de una tarea principal. | Requisito | Media/Deseable |
+
+### RF-6. Asignación y seguimiento de tareas
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RF-6.1** | El sistema debe permitir asignar tareas a uno o más miembros de un proyecto. | Requisito | Alta/Esencial |
+| **RF-6.2** | El sistema debe permitir modificar las asignaciones de una tarea. | Requisito | Media/Deseable |
+| **RF-6.3** | El sistema debe permitir actualizar el estado de una tarea de acuerdo con su ciclo de trabajo. | Requisito | Alta/Esencial |
+| **RF-6.4** | El sistema debe permitir consultar el estado y progreso de las tareas asignadas a los miembros de un proyecto. | Requisito | Alta/Esencial |
+
+### RF-7. Gestión de hitos
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RF-7.1** | El sistema debe permitir crear hitos asociados a un proyecto. | Requisito | Media/Deseable |
+| **RF-7.2** | El sistema debe permitir consultar los hitos de un proyecto. | Requisito | Media/Deseable |
+| **RF-7.3** | El sistema debe permitir modificar y eliminar hitos de un proyecto. | Requisito | Media/Deseable |
+
+### RF-8. Seguimiento de proyectos
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RF-8.1** | El sistema debe calcular el porcentaje de progreso de un proyecto a partir del estado de sus tareas. | Requisito | Media/Deseable |
+| **RF-8.2** | El sistema debe permitir visualizar un resumen del progreso de las épicas y tareas de un proyecto. | Requisito | Media/Deseable |
+
+### RF-9. Administración de la plataforma
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RF-9.1** | El sistema debe permitir al administrador de la plataforma consultar y gestionar los usuarios registrados. | Requisito | Media/Deseable |
+| **RF-9.2** | El sistema debe permitir al administrador de la plataforma gestionar el acceso de los usuarios a la plataforma. | Requisito | Media/Deseable |
+
+## Requisitos No Funcionales
+
+### RNF-1. Seguridad
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RNF-1.1** | El sistema debe almacenar las contraseñas de los usuarios mediante algoritmos de hash seguros, evitando guardar contraseñas en texto plano. | Requisito | Alta/Esencial |
+| **RNF-1.2** | El sistema debe proteger las operaciones y recursos mediante mecanismos de autenticación y autorización. | Requisito | Alta/Esencial |
+| **RNF-1.3** | El sistema debe impedir que los usuarios accedan a proyectos y recursos para los cuales no posean los permisos correspondientes. | Requisito | Alta/Esencial |
+| **RNF-1.4** | El sistema debe proteger las comunicaciones mediante protocolos seguros de transferencia de información. | Requisito | Alta/Esencial |
+
+### RNF-2. Rendimiento
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RNF-2.1** | El sistema debe responder a las operaciones de consulta habituales en un tiempo máximo de 2 segundos bajo condiciones normales de funcionamiento. | Requisito | Alta/Esencial |
+| **RNF-2.2** | El sistema debe responder a las operaciones de creación, modificación y eliminación en un tiempo máximo de 3 segundos bajo condiciones normales de funcionamiento. | Requisito | Media/Deseable |
+| **RNF-2.3** | El sistema debe permitir la interacción simultánea de múltiples usuarios sin comprometer la integridad de la información. | Requisito | Alta/Esencial |
+
+### RNF-3. Usabilidad y accesibilidad
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RNF-3.1** | La interfaz del sistema debe ser intuitiva y permitir el acceso a las funcionalidades de acuerdo con los permisos de cada usuario. | Requisito | Alta/Esencial |
+| **RNF-3.2** | El sistema debe presentar mensajes claros para informar al usuario sobre operaciones exitosas, errores y validaciones. | Requisito | Alta/Esencial |
+| **RNF-3.3** | La interfaz debe adaptarse a diferentes resoluciones de pantalla, permitiendo su utilización desde computadores, tabletas y dispositivos móviles. | Requisito | Media/Deseable |
+
+### RNF-4. Disponibilidad y confiabilidad
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RNF-4.1** | El sistema debe mantener la integridad y consistencia de la información durante las operaciones de creación, modificación y eliminación de datos. | Requisito | Alta/Esencial |
+| **RNF-4.2** | El sistema debe implementar mecanismos de respaldo que permitan recuperar la información ante fallos o pérdidas de datos. | Requisito | Alta/Esencial |
+| **RNF-4.3** | El sistema debe gestionar los errores de ejecución sin exponer información técnica sensible al usuario final. | Requisito | Alta/Esencial |
+
+### RNF-5. Mantenibilidad
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RNF-5.1** | El sistema debe contar con una arquitectura modular que facilite el mantenimiento, modificación y ampliación de sus funcionalidades. | Requisito | Alta/Esencial |
+| **RNF-5.2** | El código fuente debe mantener convenciones de nomenclatura y organización que faciliten su comprensión y mantenimiento. | Requisito | Media/Deseable |
+| **RNF-5.3** | El sistema debe disponer de pruebas automatizadas que permitan verificar el correcto funcionamiento de sus componentes principales. | Requisito | Alta/Esencial |
+
+### RNF-6. Compatibilidad y portabilidad
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RNF-6.1** | El sistema debe ser compatible con las versiones actuales de los principales navegadores web. | Requisito | Alta/Esencial |
+| **RNF-6.2** | El sistema debe permitir su despliegue en entornos de ejecución independientes del entorno de desarrollo. | Requisito | Media/Deseable |
+
+### RNF-7. Escalabilidad
+
+| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
+| :--- | :--- | :--- | :--- |
+| **RNF-7.1** | La arquitectura del sistema debe permitir incorporar nuevas funcionalidades sin requerir modificaciones significativas en los componentes existentes. | Requisito | Media/Deseable |
+| **RNF-7.2** | El sistema debe permitir incrementar la capacidad de procesamiento y almacenamiento de acuerdo con el crecimiento de usuarios y proyectos. | Requisito | Media/Deseable |
+
+## Stack tecnológico
+
+### Front-end
+
+Dependencias utilizadas en el lado del cliente (principales).
+
+| Componente | Versión | Descripción |
+| :--- | :--- | :--- |
+| React (`react`) | v19.3.1 | Biblioteca de JavaScript utilizada junto con TypeScript para construir interfaces de usuario mediante componentes reutilizables e interactivos. |
+| TypeScript (`typescript`) | v5.9.3 | Superset de JavaScript que incorpora tipado estático para mejorar la detección de errores y facilitar el mantenimiento del código. |
+| Tailwind CSS (`tailwindcss`) | v4.3.5 | Framework CSS basado en clases utilitarias que permite construir interfaces y definir estilos de manera rápida y consistente. |
+| Axios (`axios`) | v1.23.0 | Cliente HTTP utilizado para realizar solicitudes al servidor, consumir APIs REST y gestionar respuestas y errores. |
+| Vite (`vite`) | v8.4.6 | Herramienta de desarrollo y construcción que proporciona un servidor local y optimiza los recursos del cliente para producción. |
+
+### Back-end
+
+Dependencias utilizadas en el lado del servidor (principales).
+
+| Componente | Versión | Descripción |
+| :--- | :--- | :--- |
+| Java (JDK) | v25 LTS | Lenguaje de programación orientado a objetos utilizado para implementar la lógica de negocio y los servicios del servidor. |
+| Spring Boot (`org.springframework.boot:spring-boot-starter-parent`) | v4.2.1 | Framework que facilita la configuración y desarrollo de aplicaciones Java, proporcionando infraestructura para construir aplicaciones independientes y APIs REST. |
+| Spring Web MVC (`org.springframework.boot:spring-boot-starter-webmvc`) | Gestionada por Spring Boot 4.2.1 | Módulo utilizado para desarrollar servicios HTTP y APIs REST mediante controladores, rutas y endpoints. |
+| Spring Data JPA (`org.springframework.boot:spring-boot-starter-data-jpa`) | Gestionada por Spring Boot 4.2.1 | Módulo que simplifica el acceso y persistencia de datos mediante repositorios y la especificación Jakarta Persistence. |
+| Spring Security (`org.springframework.boot:spring-boot-starter-security`) | Gestionada por Spring Boot 4.2.1 | Framework encargado de implementar mecanismos de autenticación, autorización y protección de los recursos de la aplicación. |
+| Spring Validation (`org.springframework.boot:spring-boot-starter-validation`) | Gestionada por Spring Boot 4.2.1 | Módulo que permite validar los datos recibidos por la aplicación mediante restricciones y anotaciones de validación. |
+| Spring OAuth2 Resource Server (`org.springframework.boot:spring-boot-starter-oauth2-resource-server`) | Gestionada por Spring Boot 4.2.1 | Módulo que permite implementar la validación de tokens de acceso OAuth 2.0 y JWT para proteger los recursos de la aplicación. |
+
+### Base de datos y persistencia
+
+Tecnologías y dependencias utilizadas para el almacenamiento y persistencia de la información.
+
+| Componente | Versión | Descripción |
+| :--- | :--- | :--- |
+| SQLite | v3.55.0 | Sistema de gestión de bases de datos relacional, ligero y embebido, que permite almacenar información en archivos locales sin requerir un servidor de base de datos independiente. |
+| SQLite JDBC (`org.xerial:sqlite-jdbc`) | v3.55.0.0 | Controlador JDBC que permite a las aplicaciones Java establecer conexiones y ejecutar operaciones sobre bases de datos SQLite. |
+| Hibernate ORM (`org.hibernate.orm:hibernate-core`) | v7.4.18.Final (gestionada por Spring Boot) | Implementación de Jakarta Persistence utilizada como proveedor ORM para mapear entidades Java a tablas de la base de datos. |
+| Hibernate Community Dialects (`org.hibernate.orm:hibernate-community-dialects`) | v7.4.18.Final (gestionada por Spring Boot) | Extensión de Hibernate que proporciona dialectos de bases de datos mantenidos por la comunidad, incluyendo el soporte necesario para SQLite. |
