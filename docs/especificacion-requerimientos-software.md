@@ -410,7 +410,10 @@ Dependencias utilizadas en el lado del cliente (principales).
 | React (`react`) | v19.3.1 | Biblioteca de JavaScript utilizada junto con TypeScript para construir interfaces de usuario mediante componentes reutilizables e interactivos. |
 | TypeScript (`typescript`) | v5.9.3 | Superset de JavaScript que incorpora tipado estático para mejorar la detección de errores y facilitar el mantenimiento del código. |
 | Tailwind CSS (`tailwindcss`) | v4.3.5 | Framework CSS basado en clases utilitarias que permite construir interfaces y definir estilos de manera rápida y consistente. |
+| React Router (`react-router`) | v8.5.5 | Biblioteca de enrutamiento para la SPA encargada de gestionar vistas públicas, dashboards por rol, proyectos, tareas y paneles de administración. |
+| TanStack Query (`@tanstack/react-query`) | v5.109.0 | Biblioteca para gestión de estado servidor, caché, revalidación y sincronización de consultas y mutaciones contra la API REST. |
 | Axios (`axios`) | v1.23.0 | Cliente HTTP utilizado para realizar solicitudes al servidor, consumir APIs REST y gestionar respuestas y errores. |
+| React Loading Skeleton (`react-loading-skeleton`) | v3.5.0 | Biblioteca para mostrar marcadores de carga (skeletons) animados durante las transiciones de datos en vistas, listas y paneles. |
 | Vite (`vite`) | v8.4.6 | Herramienta de desarrollo y construcción que proporciona un servidor local y optimiza los recursos del cliente para producción. |
 
 ### Back-end
