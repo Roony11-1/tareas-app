@@ -267,137 +267,137 @@ El propietario del proyecto será asignado automáticamente durante su creación
 
 ### RF-1. Gestión de usuarios y autenticación
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-1.1** | El sistema debe permitir a un usuario autenticarse mediante nombre de usuario y contraseña. | Requisito | Alta/Esencial |
-| **RF-1.2** | El sistema debe permitir el cierre de sesión y la revocación de los tokens de autenticación. | Requisito | Alta/Esencial |
-| **RF-1.3** | El sistema debe permitir registrar nuevos usuarios mediante un formulario de registro. | Requisito | Alta/Esencial |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RF-1.1** | El sistema debe permitir a un usuario autenticarse mediante nombre de usuario y contraseña. | Alta/Esencial |
+| **RF-1.2** | El sistema debe permitir el cierre de sesión y la revocación de los tokens de autenticación. | Alta/Esencial |
+| **RF-1.3** | El sistema debe permitir registrar nuevos usuarios mediante un formulario de registro. | Alta/Esencial |
 
 ### RF-2. Gestión de proyectos
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-2.1** | El sistema debe permitir crear proyectos. | Requisito | Alta/Esencial |
-| **RF-2.2** | El sistema debe permitir consultar los proyectos a los que pertenece un usuario. | Requisito | Alta/Esencial |
-| **RF-2.3** | El sistema debe permitir modificar la información y configuración de un proyecto, según los permisos del usuario. | Requisito | Alta/Esencial |
-| **RF-2.4** | El sistema debe permitir eliminar proyectos a sus propietarios. | Requisito | Media/Deseable |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RF-2.1** | El sistema debe permitir crear proyectos. | Alta/Esencial |
+| **RF-2.2** | El sistema debe permitir consultar los proyectos a los que pertenece un usuario. | Alta/Esencial |
+| **RF-2.3** | El sistema debe permitir modificar la información y configuración de un proyecto, según los permisos del usuario. | Alta/Esencial |
+| **RF-2.4** | El sistema debe permitir eliminar proyectos a sus propietarios. | Media/Deseable |
 
 ### RF-3. Administración de miembros y roles
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-3.1** | El sistema debe permitir al propietario incorporar miembros a un proyecto. | Requisito | Alta/Esencial |
-| **RF-3.2** | El sistema debe permitir al propietario retirar miembros de un proyecto. | Requisito | Alta/Esencial |
-| **RF-3.3** | El sistema debe permitir asignar y modificar los roles de los miembros de un proyecto. | Requisito | Alta/Esencial |
-| **RF-3.4** | El sistema debe restringir las operaciones disponibles según el rol asignado a cada miembro del proyecto. | Requisito | Alta/Esencial |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RF-3.1** | El sistema debe permitir al propietario incorporar miembros a un proyecto. | Alta/Esencial |
+| **RF-3.2** | El sistema debe permitir al propietario retirar miembros de un proyecto. | Alta/Esencial |
+| **RF-3.3** | El sistema debe permitir asignar y modificar los roles de los miembros de un proyecto. | Alta/Esencial |
+| **RF-3.4** | El sistema debe restringir las operaciones disponibles según el rol asignado a cada miembro del proyecto. | Alta/Esencial |
 
 ### RF-4. Gestión de épicas
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-4.1** | El sistema debe permitir crear épicas asociadas a un proyecto. | Requisito | Alta/Esencial |
-| **RF-4.2** | El sistema debe permitir consultar las épicas de un proyecto. | Requisito | Alta/Esencial |
-| **RF-4.3** | El sistema debe permitir modificar la información de una épica. | Requisito | Media/Deseable |
-| **RF-4.4** | El sistema debe permitir eliminar épicas de un proyecto, respetando las restricciones de sus elementos asociados. | Requisito | Media/Deseable |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RF-4.1** | El sistema debe permitir crear épicas asociadas a un proyecto. | Alta/Esencial |
+| **RF-4.2** | El sistema debe permitir consultar las épicas de un proyecto. | Alta/Esencial |
+| **RF-4.3** | El sistema debe permitir modificar la información de una épica. | Media/Deseable |
+| **RF-4.4** | El sistema debe permitir eliminar épicas de un proyecto, respetando las restricciones de sus elementos asociados. | Media/Deseable |
 
 ### RF-5. Gestión de tareas y subtareas
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-5.1** | El sistema debe permitir crear tareas asociadas a un proyecto y, opcionalmente, a una épica. | Requisito | Alta/Esencial |
-| **RF-5.2** | El sistema debe permitir consultar las tareas de un proyecto. | Requisito | Alta/Esencial |
-| **RF-5.3** | El sistema debe permitir modificar la información de una tarea. | Requisito | Alta/Esencial |
-| **RF-5.4** | El sistema debe permitir eliminar tareas de un proyecto. | Requisito | Media/Deseable |
-| **RF-5.5** | El sistema debe permitir crear subtareas asociadas a una tarea principal. | Requisito | Media/Deseable |
-| **RF-5.6** | El sistema debe permitir consultar y modificar las subtareas de una tarea principal. | Requisito | Media/Deseable |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RF-5.1** | El sistema debe permitir crear tareas asociadas a un proyecto y, opcionalmente, a una épica. | Alta/Esencial |
+| **RF-5.2** | El sistema debe permitir consultar las tareas de un proyecto. | Alta/Esencial |
+| **RF-5.3** | El sistema debe permitir modificar la información de una tarea. | Alta/Esencial |
+| **RF-5.4** | El sistema debe permitir eliminar tareas de un proyecto. | Media/Deseable |
+| **RF-5.5** | El sistema debe permitir crear subtareas asociadas a una tarea principal. | Media/Deseable |
+| **RF-5.6** | El sistema debe permitir consultar y modificar las subtareas de una tarea principal. | Media/Deseable |
 
 ### RF-6. Asignación y seguimiento de tareas
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-6.1** | El sistema debe permitir asignar tareas a uno o más miembros de un proyecto. | Requisito | Alta/Esencial |
-| **RF-6.2** | El sistema debe permitir modificar las asignaciones de una tarea. | Requisito | Media/Deseable |
-| **RF-6.3** | El sistema debe permitir actualizar el estado de una tarea de acuerdo con su ciclo de trabajo. | Requisito | Alta/Esencial |
-| **RF-6.4** | El sistema debe permitir consultar el estado y progreso de las tareas asignadas a los miembros de un proyecto. | Requisito | Alta/Esencial |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RF-6.1** | El sistema debe permitir asignar tareas a uno o más miembros de un proyecto. | Alta/Esencial |
+| **RF-6.2** | El sistema debe permitir modificar las asignaciones de una tarea. | Media/Deseable |
+| **RF-6.3** | El sistema debe permitir actualizar el estado de una tarea de acuerdo con su ciclo de trabajo. | Alta/Esencial |
+| **RF-6.4** | El sistema debe permitir consultar el estado y progreso de las tareas asignadas a los miembros de un proyecto. | Alta/Esencial |
 
 ### RF-7. Gestión de hitos
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-7.1** | El sistema debe permitir crear hitos asociados a un proyecto. | Requisito | Media/Deseable |
-| **RF-7.2** | El sistema debe permitir consultar los hitos de un proyecto. | Requisito | Media/Deseable |
-| **RF-7.3** | El sistema debe permitir modificar y eliminar hitos de un proyecto. | Requisito | Media/Deseable |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RF-7.1** | El sistema debe permitir crear hitos asociados a un proyecto. | Media/Deseable |
+| **RF-7.2** | El sistema debe permitir consultar los hitos de un proyecto. | Media/Deseable |
+| **RF-7.3** | El sistema debe permitir modificar y eliminar hitos de un proyecto. | Media/Deseable |
 
 ### RF-8. Seguimiento de proyectos
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-8.1** | El sistema debe calcular el porcentaje de progreso de un proyecto a partir del estado de sus tareas. | Requisito | Media/Deseable |
-| **RF-8.2** | El sistema debe permitir visualizar un resumen del progreso de las épicas y tareas de un proyecto. | Requisito | Media/Deseable |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RF-8.1** | El sistema debe calcular el porcentaje de progreso de un proyecto a partir del estado de sus tareas. | Media/Deseable |
+| **RF-8.2** | El sistema debe permitir visualizar un resumen del progreso de las épicas y tareas de un proyecto. | Media/Deseable |
 
 ### RF-9. Administración de la plataforma
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RF-9.1** | El sistema debe permitir al administrador de la plataforma consultar y gestionar los usuarios registrados. | Requisito | Media/Deseable |
-| **RF-9.2** | El sistema debe permitir al administrador de la plataforma gestionar el acceso de los usuarios a la plataforma. | Requisito | Media/Deseable |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RF-9.1** | El sistema debe permitir al administrador de la plataforma consultar y gestionar los usuarios registrados. | Media/Deseable |
+| **RF-9.2** | El sistema debe permitir al administrador de la plataforma gestionar el acceso de los usuarios a la plataforma. | Media/Deseable |
 
 ## Requisitos No Funcionales
 
 ### RNF-1. Seguridad
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RNF-1.1** | El sistema debe almacenar las contraseñas de los usuarios mediante algoritmos de hash seguros, evitando guardar contraseñas en texto plano. | Requisito | Alta/Esencial |
-| **RNF-1.2** | El sistema debe proteger las operaciones y recursos mediante mecanismos de autenticación y autorización. | Requisito | Alta/Esencial |
-| **RNF-1.3** | El sistema debe impedir que los usuarios accedan a proyectos y recursos para los cuales no posean los permisos correspondientes. | Requisito | Alta/Esencial |
-| **RNF-1.4** | El sistema debe proteger las comunicaciones mediante protocolos seguros de transferencia de información. | Requisito | Alta/Esencial |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RNF-1.1** | El sistema debe almacenar las contraseñas de los usuarios mediante algoritmos de hash seguros, evitando guardar contraseñas en texto plano. | Alta/Esencial |
+| **RNF-1.2** | El sistema debe proteger las operaciones y recursos mediante mecanismos de autenticación y autorización. | Alta/Esencial |
+| **RNF-1.3** | El sistema debe impedir que los usuarios accedan a proyectos y recursos para los cuales no posean los permisos correspondientes. | Alta/Esencial |
+| **RNF-1.4** | El sistema debe proteger las comunicaciones mediante protocolos seguros de transferencia de información. | Alta/Esencial |
 
 ### RNF-2. Rendimiento
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RNF-2.1** | El sistema debe responder a las operaciones de consulta habituales en un tiempo máximo de 2 segundos bajo condiciones normales de funcionamiento. | Requisito | Alta/Esencial |
-| **RNF-2.2** | El sistema debe responder a las operaciones de creación, modificación y eliminación en un tiempo máximo de 3 segundos bajo condiciones normales de funcionamiento. | Requisito | Media/Deseable |
-| **RNF-2.3** | El sistema debe permitir la interacción simultánea de múltiples usuarios sin comprometer la integridad de la información. | Requisito | Alta/Esencial |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RNF-2.1** | El sistema debe responder a las operaciones de consulta habituales en un tiempo máximo de 2 segundos bajo condiciones normales de funcionamiento. | Alta/Esencial |
+| **RNF-2.2** | El sistema debe responder a las operaciones de creación, modificación y eliminación en un tiempo máximo de 3 segundos bajo condiciones normales de funcionamiento. | Media/Deseable |
+| **RNF-2.3** | El sistema debe permitir la interacción simultánea de múltiples usuarios sin comprometer la integridad de la información. | Alta/Esencial |
 
 ### RNF-3. Usabilidad y accesibilidad
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RNF-3.1** | La interfaz del sistema debe ser intuitiva y permitir el acceso a las funcionalidades de acuerdo con los permisos de cada usuario. | Requisito | Alta/Esencial |
-| **RNF-3.2** | El sistema debe presentar mensajes claros para informar al usuario sobre operaciones exitosas, errores y validaciones. | Requisito | Alta/Esencial |
-| **RNF-3.3** | La interfaz debe adaptarse a diferentes resoluciones de pantalla, permitiendo su utilización desde computadores, tabletas y dispositivos móviles. | Requisito | Media/Deseable |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RNF-3.1** | La interfaz del sistema debe ser intuitiva y permitir el acceso a las funcionalidades de acuerdo con los permisos de cada usuario. | Alta/Esencial |
+| **RNF-3.2** | El sistema debe presentar mensajes claros para informar al usuario sobre operaciones exitosas, errores y validaciones. | Alta/Esencial |
+| **RNF-3.3** | La interfaz debe adaptarse a diferentes resoluciones de pantalla, permitiendo su utilización desde computadores, tabletas y dispositivos móviles. | Media/Deseable |
 
 ### RNF-4. Disponibilidad y confiabilidad
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RNF-4.1** | El sistema debe mantener la integridad y consistencia de la información durante las operaciones de creación, modificación y eliminación de datos. | Requisito | Alta/Esencial |
-| **RNF-4.2** | El sistema debe implementar mecanismos de respaldo que permitan recuperar la información ante fallos o pérdidas de datos. | Requisito | Alta/Esencial |
-| **RNF-4.3** | El sistema debe gestionar los errores de ejecución sin exponer información técnica sensible al usuario final. | Requisito | Alta/Esencial |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RNF-4.1** | El sistema debe mantener la integridad y consistencia de la información durante las operaciones de creación, modificación y eliminación de datos. | Alta/Esencial |
+| **RNF-4.2** | El sistema debe implementar mecanismos de respaldo que permitan recuperar la información ante fallos o pérdidas de datos. | Alta/Esencial |
+| **RNF-4.3** | El sistema debe gestionar los errores de ejecución sin exponer información técnica sensible al usuario final. | Alta/Esencial |
 
 ### RNF-5. Mantenibilidad
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RNF-5.1** | El sistema debe contar con una arquitectura modular que facilite el mantenimiento, modificación y ampliación de sus funcionalidades. | Requisito | Alta/Esencial |
-| **RNF-5.2** | El código fuente debe mantener convenciones de nomenclatura y organización que faciliten su comprensión y mantenimiento. | Requisito | Media/Deseable |
-| **RNF-5.3** | El sistema debe disponer de pruebas automatizadas que permitan verificar el correcto funcionamiento de sus componentes principales. | Requisito | Alta/Esencial |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RNF-5.1** | El sistema debe contar con una arquitectura modular que facilite el mantenimiento, modificación y ampliación de sus funcionalidades. | Alta/Esencial |
+| **RNF-5.2** | El código fuente debe mantener convenciones de nomenclatura y organización que faciliten su comprensión y mantenimiento. | Media/Deseable |
+| **RNF-5.3** | El sistema debe disponer de pruebas automatizadas que permitan verificar el correcto funcionamiento de sus componentes principales. | Alta/Esencial |
 
 ### RNF-6. Compatibilidad y portabilidad
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RNF-6.1** | El sistema debe ser compatible con las versiones actuales de los principales navegadores web. | Requisito | Alta/Esencial |
-| **RNF-6.2** | El sistema debe permitir su despliegue en entornos de ejecución independientes del entorno de desarrollo. | Requisito | Media/Deseable |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RNF-6.1** | El sistema debe ser compatible con las versiones actuales de los principales navegadores web. | Alta/Esencial |
+| **RNF-6.2** | El sistema debe permitir su despliegue en entornos de ejecución independientes del entorno de desarrollo. | Media/Deseable |
 
 ### RNF-7. Escalabilidad
 
-| Número de requisito | Nombre de requisito | Tipo | Prioridad del requisito |
-| :--- | :--- | :--- | :--- |
-| **RNF-7.1** | La arquitectura del sistema debe permitir incorporar nuevas funcionalidades sin requerir modificaciones significativas en los componentes existentes. | Requisito | Media/Deseable |
-| **RNF-7.2** | El sistema debe permitir incrementar la capacidad de procesamiento y almacenamiento de acuerdo con el crecimiento de usuarios y proyectos. | Requisito | Media/Deseable |
+| Número de requisito | Nombre de requisito | Prioridad del requisito |
+| :--- | :--- | :--- |
+| **RNF-7.1** | La arquitectura del sistema debe permitir incorporar nuevas funcionalidades sin requerir modificaciones significativas en los componentes existentes. | Media/Deseable |
+| **RNF-7.2** | El sistema debe permitir incrementar la capacidad de procesamiento y almacenamiento de acuerdo con el crecimiento de usuarios y proyectos. | Media/Deseable |
 
 ## Stack tecnológico
 
