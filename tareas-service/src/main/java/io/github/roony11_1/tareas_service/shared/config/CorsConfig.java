@@ -1,4 +1,4 @@
-package io.github.roony11_1.tareas_service.config;
+package io.github.roony11_1.tareas_service.shared.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
