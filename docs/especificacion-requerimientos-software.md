@@ -1,11 +1,10 @@
-
 # Documento de especificación de requerimientos de software
 
 ## Introducción
 
 ### Propósito
 
-Este documento describe las funcionalidades y características del sistema de gestión de proyectos y tareas, estableciendo sus requisitos funcionales, requisitos no funcionales y reglas de negocio.
+Este documento describe las funcionalidades y características del sistema de gestión de proyectos y tareas, estableciendo sus requisitos funcionales, requisitos no funcionales, reglas de negocio y restricciones.
 
 Está dirigido tanto al equipo de desarrollo responsable de su implementación como a los interesados en el producto, proporcionando una referencia común para comprender su alcance y comportamiento esperado.
 
@@ -74,7 +73,7 @@ La arquitectura deberá permitir una eventual expansión hacia una infraestructu
 
 ### Resumen
 
-El documento continúa con una descripción general del producto, una especificación de los requisitos funcionales y no funcionales, las reglas de negocio, las interfaces externas, las restricciones, los criterios de aceptación y una matriz de trazabilidad relacionada con el modelo de datos.
+El documento continúa con la descripción general del producto, características de los usuarios, requisitos específicos, requisitos funcionales y no funcionales, restricciones, criterios de aceptación y una matriz de trazabilidad. Los detalles técnicos de implementación, versiones de librerías y flujo de despliegue se documentan en `ARQUITECTURA.md`.
 
 ## Descripción general
 
@@ -99,169 +98,99 @@ Aunque el despliegue inicial será local y centralizado, la arquitectura deberá
 #### Gestión de usuarios
 
 - Registro de nuevos usuarios.
-- Consulta de información de la cuenta.
-- Actualización de información del perfil.
-- Desactivación de cuentas.
-- Eliminación de cuentas.
+- Consulta y actualización de información del perfil propio.
+- Desactivación y eliminación de cuentas por parte de administración.
 
 #### Autenticación
 
-- Inicio de sesión.
-- Cierre de sesión.
+- Inicio de sesión y cierre de sesión.
 - Validación de credenciales.
-- Emisión y validación de tokens JWT.
-- Gestión de la vigencia de los tokens de autenticación.
-- Renovación de tokens de acceso, cuando corresponda.
+- Emisión, renovación y revocación de tokens JWT (acceso y renovación).
 
 #### Autorización
 
 - Control de acceso a recursos protegidos.
-- Gestión de roles y permisos globales.
-- Administración de roles globales de usuario.
-- Validación de permisos según el recurso y la operación solicitada.
-- Aplicación de restricciones de acceso según el contexto del usuario.
+- Gestión de roles y permisos globales (`ADMIN` y `USER`).
+- Validación de permisos según el recurso, rol y operación solicitada.
 
 #### Gestión de proyectos
 
-- Creación de nuevos proyectos.
-- Consulta de información de proyectos.
-- Modificación de información asociada al proyecto.
-- Eliminación lógica de proyectos.
-- Eliminación definitiva de proyectos.
-- Cambio de estado de los proyectos.
-- Seguimiento del progreso general de los proyectos.
+- Creación, consulta y modificación de proyectos.
+- Eliminación lógica inicial y eliminación definitiva tras período de retención.
+- Cambio de estado del proyecto y seguimiento de su progreso general.
 
 #### Gestión de tareas
 
-- Creación de tareas asociadas a proyectos.
-- Asignación de responsables.
-- Modificación y eliminación de tareas.
-- Cambio de estado de las tareas.
-- Definición de fechas de inicio y vencimiento.
-- Gestión de prioridades.
-- Seguimiento del progreso individual.
-- Creación y administración de subtareas.
-- Descomposición de tareas en unidades de trabajo más pequeñas.
-- Seguimiento del progreso de las subtareas y su relación con la tarea principal.
+- Creación, asignación, modificación y eliminación lógica/definitiva de tareas.
+- Gestión de prioridad, fecha de inicio, fecha de vencimiento y ciclo de trabajo.
+- Creación, consulta y modificación de subtareas vinculadas a una tarea principal.
 
 #### Organización y planificación del trabajo
 
 - Organización de tareas mediante épicas.
-- Creación y administración de épicas dentro de proyectos.
-- Asociación de tareas a épicas.
-- Creación y administración de hitos asociados a proyectos.
-- Definición de condiciones de cumplimiento para los hitos.
-- Seguimiento del progreso de las épicas.
-- Seguimiento del cumplimiento de hitos.
-- Visualización de la estructura de trabajo del proyecto.
-- Cálculo del progreso porcentual de proyectos y épicas según la carga de trabajo completada.
-- Seguimiento del cumplimiento de plazos cuando existan fechas establecidas.
+- Creación, consulta, modificación y eliminación de hitos asociados a proyectos.
+- Cálculo del progreso porcentual de proyectos y épicas según carga de trabajo completada.
 
 #### Colaboración y administración de proyectos
 
-- Incorporación de usuarios a proyectos.
-- Trabajo colaborativo entre los miembros de un proyecto.
-- Asignación de roles a los miembros del proyecto.
-- Gestión de permisos según el rol asignado dentro del proyecto.
-- Administración de la jerarquía de roles del proyecto.
-- Separación entre los roles globales del sistema y los roles específicos de cada proyecto.
+- Incorporación y retiro de miembros a un proyecto.
+- Asignación y modificación de roles de proyecto (`Propietario`, `Coordinador`, `Colaborador`, `Observador`).
+- Separación estricta entre roles globales y roles de proyecto.
 
 ### Reglas generales del dominio
 
 - Cada proyecto podrá contener múltiples épicas, tareas e hitos.
 - Una épica funcionará como contenedor de tareas relacionadas dentro de un proyecto.
-- Las tareas podrán descomponerse en subtareas para facilitar su ejecución y seguimiento.
 - Las subtareas dependerán de una tarea principal y formarán parte de su estructura de trabajo.
-- Los hitos estarán asociados directamente a proyectos y representarán acontecimientos o condiciones relevantes para su seguimiento.
-- Los hitos no serán elementos obligatorios para todos los proyectos.
-- Las fechas de inicio y vencimiento serán opcionales cuando las características del trabajo no requieran planificación temporal.
-- Los usuarios podrán participar en múltiples proyectos.
-- La pertenencia a un proyecto permitirá asignar roles y permisos específicos dentro de dicho proyecto.
-- Los roles globales serán independientes de los roles asignados dentro de cada proyecto.
-- Los roles globales iniciales serán ADMIN y USER.
-- La eliminación de proyectos, tareas y otros registros administrados por el sistema se realizará inicialmente mediante eliminación lógica.
-- La eliminación definitiva podrá ejecutarse manualmente o mediante un proceso automático después de un período de retención establecido.
-- El progreso de proyectos y épicas se expresará mediante un indicador porcentual basado en la carga de trabajo completada.
-- El cumplimiento de plazos se considerará un indicador complementario cuando existan fechas de planificación definidas.
+- Los hitos estarán asociados directamente a proyectos y no son obligatorios.
+- Las fechas de inicio y vencimiento son opcionales.
+- Los roles globales iniciales serán `ADMIN` y `USER`, independientes de los roles de proyecto.
+- **Exclusión de `ADMIN` en proyectos:** los usuarios con rol global `ADMIN` no pueden crear, administrar ni participar como miembros en proyectos; su ámbito se restringe a la administración de la plataforma.
+- Estados de referencia del ciclo de vida: proyectos (`Planificado`, `En curso`, `Pausado`, `Completado`, `Archivado`) y tareas (`Pendiente`, `En progreso`, `En revisión`, `Completada`, `Cancelada`).
+- La eliminación de proyectos, épicas, tareas e hitos se realiza primero mediante eliminación lógica; la eliminación definitiva ocurre de forma manual o automática tras el período de retención definido.
+- El progreso porcentual se calcula a partir del estado y carga de trabajo de las tareas; el cumplimiento de plazos actúa como indicador complementario.
 
 ## Características de los usuarios
-
-El sistema contempla distintos perfiles de usuario según sus responsabilidades y el nivel de acceso que poseen. Se distinguen los roles globales del sistema y los roles específicos asignados dentro de cada proyecto.
 
 ### Administrador del sistema
 
 Usuario con privilegios administrativos a nivel global, responsable de la administración general del sistema.
 
-Sus capacidades incluyen:
-
-- Gestionar las cuentas de usuario.
-- Consultar y administrar los usuarios registrados.
-- Desactivar y eliminar cuentas.
-- Gestionar los roles y permisos globales.
-- Acceder a las funcionalidades administrativas del sistema.
-
-Este usuario no puede usar la capa de gestión de proyectos, solo es un administrador del sistema
+- Gestionar cuentas, roles globales y acceso de usuarios.
+- Consultar y desactivar/eliminar cuentas.
+- **Restricción:** no puede usar la capa de gestión de proyectos.
 
 ### Usuario registrado
 
-Usuario que dispone de una cuenta activa y puede utilizar las funcionalidades generales del sistema.
+Usuario con cuenta activa y rol global `USER`.
 
-Sus capacidades incluyen:
-
-- Gestionar su propia información de perfil.
-- Crear y administrar proyectos según sus permisos.
-- Participar en proyectos a los que haya sido incorporado.
-- Crear, modificar y administrar tareas según sus permisos.
-- Colaborar con otros miembros de un proyecto.
+- Consultar y actualizar su propio perfil.
+- Crear y administrar proyectos según permisos y participar en proyectos a los que sea incorporado.
 
 ### Miembro de proyecto
 
-Usuario registrado que forma parte de un proyecto y posee un rol específico dentro de este.
-
-Sus capacidades dependerán de los permisos asociados al rol asignado en el proyecto. Podrán contemplarse distintos niveles de participación, como administración, edición o consulta.
-
-Un mismo usuario podrá desempeñar diferentes roles en distintos proyectos, sin que estos modifiquen sus roles globales dentro del sistema.
-
+Usuario `USER` incorporado a un proyecto con un rol específico (puede tener distintos roles en distintos proyectos).
 
 ### Roles de miembro del proyecto
 
-Los proyectos dispondrán de un sistema de roles que permitirá controlar las capacidades y los permisos de los usuarios que participan en ellos.
-
-Se contemplan inicialmente los siguientes roles:
-
-- **Propietario:** responsable principal del proyecto. Dispone de permisos para administrar su configuración, gestionar miembros y roles, controlar sus elementos y realizar operaciones administrativas sobre el proyecto.
-
-- **Coordinador:** responsable de coordinar y organizar el trabajo del proyecto. Puede gestionar épicas, tareas, hitos, asignaciones y realizar seguimiento de su progreso.
-
-- **Colaborador:** participa en las actividades del proyecto. Puede crear y modificar tareas, actualizar estados y colaborar en la ejecución del trabajo, según los permisos establecidos.
-
-- **Observador:** dispone de acceso de consulta a la información del proyecto, incluyendo sus épicas, tareas, hitos y progreso, sin capacidad para modificar sus elementos.
-
-Los roles de proyecto serán independientes de los roles globales del sistema. Un usuario podrá tener diferentes roles en distintos proyectos.
-
-El propietario del proyecto será asignado automáticamente durante su creación y deberá existir al menos un propietario activo por proyecto.
+- **Propietario:** administra configuración, miembros, roles, elementos y eliminación del proyecto. Debe existir al menos un propietario activo por proyecto.
+- **Coordinador:** gestiona épicas, tareas, hitos, asignaciones y seguimiento de progreso.
+- **Colaborador:** crea y modifica tareas/subtareas y actualiza estados según permisos.
+- **Observador:** consulta de solo lectura sobre proyecto, épicas, tareas, hitos y progreso.
 
 ## Requisitos específicos
 
 ### Interfaces de usuario
 
-+ SPA en React, responsiva
-+ Páginas principales
-    - Registro/Login
-    - Dashboard según rol
-    - Dashboard de proyecto
-    - Dashboard de tareas
-    - Panel administración de proyecto
-    - Panel de administración del sistema
-+ Accesibilidad
-    - Fuente 12px, contraste suficiente
-    - Navegación por teclado
+- SPA en React, responsiva.
+- Páginas principales: Registro/Login, Dashboard según rol, Dashboard de proyecto, Dashboard de tareas, Panel administración de proyecto, Panel de administración del sistema.
+- Accesibilidad: fuente base 12px, contraste suficiente y navegación por teclado.
 
 ### Interfaz de servidor
 
-+ Endpoints RESTful JSON para: auth, proyectos, tareas, administración del sistema
-+ Autenticación basada en JWT, de corta vigencia y refresh token
-+ Validación de entradas para todos los Endpoints
+- Endpoints RESTful JSON para auth, usuarios/perfil, proyectos, épicas, tareas/subtareas, hitos y administración del sistema.
+- JWT de corta vigencia con refresh token y revocación.
+- Validación de entradas en todos los endpoints.
 
 ## Requisitos Funcionales
 
@@ -272,15 +201,17 @@ El propietario del proyecto será asignado automáticamente durante su creación
 | **RF-1.1** | El sistema debe permitir a un usuario autenticarse mediante nombre de usuario y contraseña. | Alta/Esencial |
 | **RF-1.2** | El sistema debe permitir el cierre de sesión y la revocación de los tokens de autenticación. | Alta/Esencial |
 | **RF-1.3** | El sistema debe permitir registrar nuevos usuarios mediante un formulario de registro. | Alta/Esencial |
+| **RF-1.4** | El sistema debe permitir renovar el token de acceso mediante un token de renovación válido y revocable. | Alta/Esencial |
+| **RF-1.5** | El sistema debe permitir consultar y actualizar la información del perfil del usuario autenticado. | Media/Deseable |
 
 ### RF-2. Gestión de proyectos
 
 | Número de requisito | Nombre de requisito | Prioridad del requisito |
 | :--- | :--- | :--- |
-| **RF-2.1** | El sistema debe permitir crear proyectos. | Alta/Esencial |
+| **RF-2.1** | El sistema debe permitir crear proyectos (exclusivo para usuarios con rol global `USER`). | Alta/Esencial |
 | **RF-2.2** | El sistema debe permitir consultar los proyectos a los que pertenece un usuario. | Alta/Esencial |
-| **RF-2.3** | El sistema debe permitir modificar la información y configuración de un proyecto, según los permisos del usuario. | Alta/Esencial |
-| **RF-2.4** | El sistema debe permitir eliminar proyectos a sus propietarios. | Media/Deseable |
+| **RF-2.3** | El sistema debe permitir modificar la información, estado y configuración de un proyecto, según los permisos del usuario. | Alta/Esencial |
+| **RF-2.4** | El sistema debe permitir la eliminación lógica y, tras el período de retención o autorización, la eliminación definitiva de proyectos a sus propietarios. | Media/Deseable |
 
 ### RF-3. Administración de miembros y roles
 
@@ -298,7 +229,7 @@ El propietario del proyecto será asignado automáticamente durante su creación
 | **RF-4.1** | El sistema debe permitir crear épicas asociadas a un proyecto. | Alta/Esencial |
 | **RF-4.2** | El sistema debe permitir consultar las épicas de un proyecto. | Alta/Esencial |
 | **RF-4.3** | El sistema debe permitir modificar la información de una épica. | Media/Deseable |
-| **RF-4.4** | El sistema debe permitir eliminar épicas de un proyecto, respetando las restricciones de sus elementos asociados. | Media/Deseable |
+| **RF-4.4** | El sistema debe permitir eliminar (lógica/definitiva) épicas de un proyecto, respetando las restricciones de sus elementos asociados. | Media/Deseable |
 
 ### RF-5. Gestión de tareas y subtareas
 
@@ -306,8 +237,8 @@ El propietario del proyecto será asignado automáticamente durante su creación
 | :--- | :--- | :--- |
 | **RF-5.1** | El sistema debe permitir crear tareas asociadas a un proyecto y, opcionalmente, a una épica. | Alta/Esencial |
 | **RF-5.2** | El sistema debe permitir consultar las tareas de un proyecto. | Alta/Esencial |
-| **RF-5.3** | El sistema debe permitir modificar la información de una tarea. | Alta/Esencial |
-| **RF-5.4** | El sistema debe permitir eliminar tareas de un proyecto. | Media/Deseable |
+| **RF-5.3** | El sistema debe permitir modificar la información de una tarea (incluyendo prioridad, fechas y estado). | Alta/Esencial |
+| **RF-5.4** | El sistema debe permitir eliminar (lógica/definitiva) tareas de un proyecto. | Media/Deseable |
 | **RF-5.5** | El sistema debe permitir crear subtareas asociadas a una tarea principal. | Media/Deseable |
 | **RF-5.6** | El sistema debe permitir consultar y modificar las subtareas de una tarea principal. | Media/Deseable |
 
@@ -326,7 +257,7 @@ El propietario del proyecto será asignado automáticamente durante su creación
 | :--- | :--- | :--- |
 | **RF-7.1** | El sistema debe permitir crear hitos asociados a un proyecto. | Media/Deseable |
 | **RF-7.2** | El sistema debe permitir consultar los hitos de un proyecto. | Media/Deseable |
-| **RF-7.3** | El sistema debe permitir modificar y eliminar hitos de un proyecto. | Media/Deseable |
+| **RF-7.3** | El sistema debe permitir modificar y eliminar (lógica/definitiva) hitos de un proyecto. | Media/Deseable |
 
 ### RF-8. Seguimiento de proyectos
 
@@ -399,44 +330,29 @@ El propietario del proyecto será asignado automáticamente durante su creación
 | **RNF-7.1** | La arquitectura del sistema debe permitir incorporar nuevas funcionalidades sin requerir modificaciones significativas en los componentes existentes. | Media/Deseable |
 | **RNF-7.2** | El sistema debe permitir incrementar la capacidad de procesamiento y almacenamiento de acuerdo con el crecimiento de usuarios y proyectos. | Media/Deseable |
 
-## Stack tecnológico
+## Restricciones
 
-### Front-end
+- Despliegue inicial local en equipo personal (Windows 11) con persistencia embebida en archivo local (SQLite), sin requerir servidor de base de datos externo.
+- Separación estricta de dominio: un usuario `ADMIN` no accede a proyectos ni tareas.
+- Al menos un `Propietario` activo por proyecto.
 
-Dependencias utilizadas en el lado del cliente (principales).
+## Criterios de aceptación
 
-| Componente | Versión | Descripción |
-| :--- | :--- | :--- |
-| React (`react`) | v19.3.1 | Biblioteca de JavaScript utilizada junto con TypeScript para construir interfaces de usuario mediante componentes reutilizables e interactivos. |
-| TypeScript (`typescript`) | v5.9.3 | Superset de JavaScript que incorpora tipado estático para mejorar la detección de errores y facilitar el mantenimiento del código. |
-| Tailwind CSS (`tailwindcss`) | v4.3.5 | Framework CSS basado en clases utilitarias que permite construir interfaces y definir estilos de manera rápida y consistente. |
-| React Router (`react-router`) | v8.5.5 | Biblioteca de enrutamiento para la SPA encargada de gestionar vistas públicas, dashboards por rol, proyectos, tareas y paneles de administración. |
-| TanStack Query (`@tanstack/react-query`) | v5.109.0 | Biblioteca para gestión de estado servidor, caché, revalidación y sincronización de consultas y mutaciones contra la API REST. |
-| Axios (`axios`) | v1.23.0 | Cliente HTTP utilizado para realizar solicitudes al servidor, consumir APIs REST y gestionar respuestas y errores. |
-| React Loading Skeleton (`react-loading-skeleton`) | v3.5.0 | Biblioteca para mostrar marcadores de carga (skeletons) animados durante las transiciones de datos en vistas, listas y paneles. |
-| Vite (`vite`) | v8.4.6 | Herramienta de desarrollo y construcción que proporciona un servidor local y optimiza los recursos del cliente para producción. |
+- Un usuario `USER` puede registrarse, iniciar sesión, renovar su token, cerrar sesión y revocar tokens invalidando accesos posteriores con el token revocado.
+- Un usuario `ADMIN` accede al panel administrativo y es rechazado (HTTP 403) en endpoints de proyectos/tareas.
+- Un `Observador` puede consultar proyectos, épicas, tareas e hitos, pero recibe rechazo (HTTP 403) al intentar crear, modificar o eliminar.
+- Al completar tareas en un proyecto, el porcentaje de progreso calculado refleja el cambio dentro de los tiempos definidos en `RNF-2.1` y `RNF-2.2`.
+- La eliminación lógica oculta el registro de las consultas activas sin perder trazabilidad hasta su depuración/eliminación definitiva.
 
-### Back-end
+## Matriz de trazabilidad
 
-Dependencias utilizadas en el lado del servidor (principales).
-
-| Componente | Versión | Descripción |
-| :--- | :--- | :--- |
-| Java (JDK) | v25 LTS | Lenguaje de programación orientado a objetos utilizado para implementar la lógica de negocio y los servicios del servidor. |
-| Spring Boot (`org.springframework.boot:spring-boot-starter-parent`) | v4.2.1 | Framework que facilita la configuración y desarrollo de aplicaciones Java, proporcionando infraestructura para construir aplicaciones independientes y APIs REST. |
-| Spring Web MVC (`org.springframework.boot:spring-boot-starter-webmvc`) | Gestionada por Spring Boot 4.2.1 | Módulo utilizado para desarrollar servicios HTTP y APIs REST mediante controladores, rutas y endpoints. |
-| Spring Data JPA (`org.springframework.boot:spring-boot-starter-data-jpa`) | Gestionada por Spring Boot 4.2.1 | Módulo que simplifica el acceso y persistencia de datos mediante repositorios y la especificación Jakarta Persistence. |
-| Spring Security (`org.springframework.boot:spring-boot-starter-security`) | Gestionada por Spring Boot 4.2.1 | Framework encargado de implementar mecanismos de autenticación, autorización y protección de los recursos de la aplicación. |
-| Spring Validation (`org.springframework.boot:spring-boot-starter-validation`) | Gestionada por Spring Boot 4.2.1 | Módulo que permite validar los datos recibidos por la aplicación mediante restricciones y anotaciones de validación. |
-| Spring OAuth2 Resource Server (`org.springframework.boot:spring-boot-starter-oauth2-resource-server`) | Gestionada por Spring Boot 4.2.1 | Módulo que permite implementar la validación de tokens de acceso OAuth 2.0 y JWT para proteger los recursos de la aplicación. |
-
-### Base de datos y persistencia
-
-Tecnologías y dependencias utilizadas para el almacenamiento y persistencia de la información.
-
-| Componente | Versión | Descripción |
-| :--- | :--- | :--- |
-| SQLite | v3.55.0 | Sistema de gestión de bases de datos relacional, ligero y embebido, que permite almacenar información en archivos locales sin requerir un servidor de base de datos independiente. |
-| SQLite JDBC (`org.xerial:sqlite-jdbc`) | v3.55.0.0 | Controlador JDBC que permite a las aplicaciones Java establecer conexiones y ejecutar operaciones sobre bases de datos SQLite. |
-| Hibernate ORM (`org.hibernate.orm:hibernate-core`) | v7.4.18.Final (gestionada por Spring Boot) | Implementación de Jakarta Persistence utilizada como proveedor ORM para mapear entidades Java a tablas de la base de datos. |
-| Hibernate Community Dialects (`org.hibernate.orm:hibernate-community-dialects`) | v7.4.18.Final (gestionada por Spring Boot) | Extensión de Hibernate que proporciona dialectos de bases de datos mantenidos por la comunidad, incluyendo el soporte necesario para SQLite. |
+| Grupo de requisitos | Actores | Roles afectados | RNF asociados |
+| :--- | :--- | :--- | :--- |
+| RF-1 | `Usuario registrado`, `Administrador del sistema` | `USER`, `ADMIN` | RNF-1.1, RNF-1.2, RNF-1.4, RNF-4.3 |
+| RF-2 | `Usuario registrado`, `Miembro de proyecto` | `USER` (excluye `ADMIN`); `Propietario`, `Coordinador`, `Colaborador`, `Observador` | RNF-1.3, RNF-2.1, RNF-2.2, RNF-4.1 |
+| RF-3 | `Usuario registrado`, `Miembro de proyecto` | `USER` (excluye `ADMIN`); `Propietario` (administración), `Coordinador`/`Colaborador`/`Observador` (restricción) | RNF-1.2, RNF-1.3, RNF-3.1 |
+| RF-4 | `Miembro de proyecto` | `USER` (excluye `ADMIN`); `Propietario`, `Coordinador`, `Colaborador` (escritura), `Observador` (lectura) | RNF-2.1, RNF-4.1 |
+| RF-5, RF-6 | `Miembro de proyecto` | `USER` (excluye `ADMIN`); `Propietario`, `Coordinador`, `Colaborador` (gestión/asignación/estado), `Observador` (lectura) | RNF-2.1, RNF-2.2, RNF-2.3, RNF-4.1 |
+| RF-7 | `Miembro de proyecto` | `USER` (excluye `ADMIN`); `Propietario`, `Coordinador` (gestión), `Colaborador`/`Observador` (consulta según regla) | RNF-2.1, RNF-4.1 |
+| RF-8 | `Miembro de proyecto` | `USER` (excluye `ADMIN`); `Propietario`, `Coordinador`, `Colaborador`, `Observador` (lectura de métricas) | RNF-2.1, RNF-3.3, RNF-5.1 |
+| RF-9 | `Administrador del sistema` | `ADMIN` (excluye `USER` y capa de proyectos) | RNF-1.2, RNF-1.3, RNF-3.1 |
