@@ -23,6 +23,6 @@ app:
   auth:
     token:
       issuer: tareas-service
-      secret: ${AUTH_JWT_SECRET}
+      secret: ${AUTH_JWT_SECRET:Q0hBTkdFX01FX0lOX1BST0RVQ1RJT05fMzJfQllURVMhISE=}
       access-token-ttl: 15m
       refresh-token-ttl: 7d

@@ -1,0 +1,6 @@
+CREATE TABLE users
+(
+    id BLOB NOT NULL PRIMARY KEY,
+    username VARCHAR(50) NOT NULL UNIQUE,
+    status VARCHAR(20) NOT NULL
+);
