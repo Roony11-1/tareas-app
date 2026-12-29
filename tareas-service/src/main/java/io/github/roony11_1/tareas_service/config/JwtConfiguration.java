@@ -1,0 +1,31 @@
+package io.github.roony11_1.tareas_service.config;
+
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+
+import com.nimbusds.jose.jwk.source.ImmutableSecret;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+
+import java.util.Base64;
+
+@Configuration
+public class JwtConfiguration
+{
+    @Bean
+    public JwtEncoder jwtEncoder(@Value("${app.auth.token.secret}") String secret)
+    {
+        byte[] keyBytes = Base64.getDecoder().decode(secret);
+
+        if (keyBytes.length < 32)
+            throw new IllegalArgumentException("JWT secret must contain at least 32 bytes");
+
+        SecretKey secretKey = new SecretKeySpec(keyBytes, "HmacSHA256");
+
+        return new NimbusJwtEncoder(new ImmutableSecret<>(secretKey));
+    }
+}

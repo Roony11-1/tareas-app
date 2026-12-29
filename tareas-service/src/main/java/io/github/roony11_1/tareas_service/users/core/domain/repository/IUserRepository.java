@@ -1,0 +1,13 @@
+package io.github.roony11_1.tareas_service.users.core.domain.repository;
+
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import io.github.roony11_1.tareas_service.users.core.domain.models.User;
+
+public interface IUserRepository extends JpaRepository<User, UUID>
+{
+    Optional<User> findByUsername(String username);
+}

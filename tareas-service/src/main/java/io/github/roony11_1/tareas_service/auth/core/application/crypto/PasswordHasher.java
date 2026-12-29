@@ -1,0 +1,31 @@
+package io.github.roony11_1.tareas_service.auth.core.application.crypto;
+
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+
+@Component
+public class PasswordHasher 
+{
+    private final PasswordEncoder passwordEncoder;
+
+    public PasswordHasher(PasswordEncoder passwordEncoder)
+    {
+        this.passwordEncoder = passwordEncoder;
+    }
+
+    public String hash(String password)
+    {
+        if (password == null || password.isEmpty())
+            throw new IllegalArgumentException("password cannot be blank or null");
+
+        return passwordEncoder.encode(password);
+    }
+
+    public boolean verify(String password, String hash)
+    {
+        if (password == null || hash == null)
+            return false;
+        
+        return passwordEncoder.matches(password, hash);
+    }
+}

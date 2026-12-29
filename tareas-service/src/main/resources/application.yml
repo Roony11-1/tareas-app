@@ -1,0 +1,28 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: tareas-service
+
+  datasource:
+    url: jdbc:sqlite:./data/tareas.db
+    driver-class-name: org.sqlite.JDBC
+
+  jpa:
+    database-platform: org.hibernate.community.dialect.SQLiteDialect
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+app:
+  auth:
+    token:
+      issuer: tareas-service
+      secret: ${AUTH_JWT_SECRET}
+      access-token-ttl: 15m
+      refresh-token-ttl: 7d
