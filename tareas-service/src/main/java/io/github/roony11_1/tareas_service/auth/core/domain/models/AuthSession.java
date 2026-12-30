@@ -5,6 +5,8 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 @Entity
 @Table(name = "auth_sessions")
 public class AuthSession
@@ -19,6 +21,7 @@ public class AuthSession
     private String refreshTokenHash;
 
     @Column(name = "created_at", nullable = false)
+    @CreationTimestamp
     private Instant createdAt;
 
     @Column(name = "expires_at", nullable = false)
@@ -34,13 +37,41 @@ public class AuthSession
     public AuthSession(
         UUID userId,
         String refreshTokenHash,
-        Instant createdAt,
         Instant expiresAt)
     {
         this.id = UUID.randomUUID();
         this.userId = userId;
         this.refreshTokenHash = refreshTokenHash;
-        this.createdAt = createdAt;
         this.expiresAt = expiresAt;
+    }
+
+    public UUID getId()
+    {
+        return id;
+    }
+
+    public UUID getUserId()
+    {
+        return userId;
+    }
+
+    public String getRefreshTokenHash()
+    {
+        return refreshTokenHash;
+    }
+
+    public Instant getCreatedAt()
+    {
+        return createdAt;
+    }
+
+    public Instant getExpiredAt()
+    {
+        return expiresAt;
+    }
+
+    public Instant getRevokedAt()
+    {
+        return revokedAt;
     }
 }

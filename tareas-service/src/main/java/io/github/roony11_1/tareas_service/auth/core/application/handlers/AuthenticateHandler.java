@@ -61,7 +61,6 @@ public class AuthenticateHandler
         AuthSession session = new AuthSession(
             userIdentity.id(), 
             tokens.refreshTokenHash(), 
-            Instant.now(), 
             tokens.refreshTokenExpiresAt());
 
         sessionRepository.save(session);
