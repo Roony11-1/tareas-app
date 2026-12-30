@@ -193,7 +193,7 @@ public class AuthenticateHandlerTest
 
         assertEquals(userId, savedSession.getUserId());
         assertEquals(REFRESH_TOKEN_HASH, savedSession.getRefreshTokenHash());
-        assertEquals(refreshTokenExpiresAt, savedSession.getExpiredAt());
+        assertEquals(refreshTokenExpiresAt, savedSession.getExpiresAt());
     }
 
     // ------------------------------------------------------------------

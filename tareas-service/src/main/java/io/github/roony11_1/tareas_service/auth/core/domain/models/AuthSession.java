@@ -39,10 +39,45 @@ public class AuthSession
         String refreshTokenHash,
         Instant expiresAt)
     {
+        if (userId == null)
+            throw new IllegalArgumentException("userId is required");
+        if (refreshTokenHash == null || refreshTokenHash.isBlank())
+            throw new IllegalArgumentException("refreshTokenHash is required");
+        if (expiresAt == null)
+            throw new IllegalArgumentException("expiresAt is required");
+
         this.id = UUID.randomUUID();
         this.userId = userId;
         this.refreshTokenHash = refreshTokenHash;
         this.expiresAt = expiresAt;
+    }
+
+    public boolean isRevoked()
+    {
+        return revokedAt != null;
+    }
+
+    public boolean isExpired(Instant now)
+    {
+        return !expiresAt.isAfter(now);
+    }
+
+    public boolean isActive(Instant now)
+    {
+        return !isRevoked() && !isExpired(now);
+    }
+
+    public void revoke(Instant now)
+    {
+        if (isRevoked())
+            throw new IllegalStateException("Session is already revoked");
+
+        this.revokedAt = now;
+    }
+
+    public void revokeNow()
+    {
+        revoke(Instant.now());
     }
 
     public UUID getId()
@@ -65,7 +100,7 @@ public class AuthSession
         return createdAt;
     }
 
-    public Instant getExpiredAt()
+    public Instant getExpiresAt()
     {
         return expiresAt;
     }
