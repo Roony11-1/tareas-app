@@ -41,7 +41,7 @@ Documento de gestión y seguimiento del avance. Cada tarea es clickeable y tiene
   - [x] Entidad `StoredCredentials` (`user_id`, `password_hash`) y repositorio JPA
   - [x] Entidad `AuthSession` (hash de refresh token, creación, expiración, revocación) y repositorio JPA
   - [x] Entidad `User` con `username` único y estado `ACTIVE` / `DISABLED`, y repositorio con búsqueda por username
-  - [x] `JpaUserIdentityProvider` resuelve la identidad del usuario por username para el login
+  - [x] `IUserIdentityProvider` resuelve la identidad del usuario por username para el login
 
 - [ ] **T-06 · Migraciones y entidades de los módulos de dominio**
   - [ ] Migración y entidades de proyectos y de miembros con rol de proyecto (RF-2, RF-3)
@@ -125,7 +125,7 @@ Documento de gestión y seguimiento del avance. Cada tarea es clickeable y tiene
   - [ ] El usuario recién registrado puede iniciar sesión
 
 - [ ] **T-19 · Perfil del usuario autenticado (RF-1.5)**
-  - [x] Base de identidad por username resuelta desde persistencia (`JpaUserIdentityProvider`)
+  - [x] Base de identidad por username resuelta desde persistencia (`IUserIdentityProvider`)
   - [ ] Endpoints para consultar el perfil del usuario autenticado
   - [ ] Endpoints para actualizar la información del perfil propio
   - [ ] Un usuario solo puede consultar/actualizar su propio perfil

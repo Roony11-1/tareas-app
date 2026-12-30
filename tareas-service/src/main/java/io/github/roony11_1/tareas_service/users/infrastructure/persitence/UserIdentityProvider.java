@@ -9,11 +9,11 @@ import io.github.roony11_1.tareas_service.users.core.application.identity.UserId
 import io.github.roony11_1.tareas_service.users.core.domain.repository.IUserRepository;
 
 @Component
-public class JpaUserIdentityProvider implements IUserIdentityProvider
+public class UserIdentityProvider implements IUserIdentityProvider
 {
     private final IUserRepository userRepository;
 
-    public JpaUserIdentityProvider(IUserRepository userRepository)
+    public UserIdentityProvider(IUserRepository userRepository)
     {
         this.userRepository = userRepository;
     }
