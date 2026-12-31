@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -12,7 +13,6 @@ import io.github.roony11_1.tareas_service.auth.api.dto.LoginRequest;
 import io.github.roony11_1.tareas_service.auth.core.application.handlers.AuthenticateHandler;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.AuthenticationResult;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.Credentials;
-import io.swagger.v3.oas.annotations.parameters.RequestBody;
 
 @RestController
 @RequestMapping("/api/v1/auth")
