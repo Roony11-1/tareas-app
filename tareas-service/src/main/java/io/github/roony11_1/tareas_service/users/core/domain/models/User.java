@@ -58,8 +58,8 @@ public class User
 
         this.id = UUID.randomUUID();
         this.username = username;
-        this.displayName = normalizeOptional(displayName);
-        this.email = normalizeOptional(email);
+        this.displayName = displayName;
+        this.email = email;
         this.role = Objects.requireNonNull(role, "role is required");
         this.status = Objects.requireNonNull(status, "status is required");
         this.createdAt = Instant.now();
@@ -113,14 +113,5 @@ public class User
     public boolean isActive()
     {
         return status == UserStatus.ACTIVE && deletedAt == null;
-    }
-
-    private static String normalizeOptional(String value)
-    {
-        if (value == null)
-            return null;
-
-        String trimmed = value.trim();
-        return trimmed.isEmpty() ? null : trimmed;
     }
 }

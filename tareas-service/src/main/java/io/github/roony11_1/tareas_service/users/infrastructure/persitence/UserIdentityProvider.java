@@ -6,6 +6,7 @@ import org.springframework.stereotype.Component;
 
 import io.github.roony11_1.tareas_service.users.core.application.identity.IUserIdentityProvider;
 import io.github.roony11_1.tareas_service.users.core.application.identity.UserIdentity;
+import io.github.roony11_1.tareas_service.users.core.domain.models.User;
 import io.github.roony11_1.tareas_service.users.core.domain.repository.IUserRepository;
 
 @Component
@@ -27,5 +28,19 @@ public class UserIdentityProvider implements IUserIdentityProvider
                 user.getUsername(),
                 user.getStatus(),
                 user.getRole()));
+    }
+
+    @Override
+    public boolean existsByUsername(String username)
+    {
+        return userRepository.existsByUsername(username);
+    }
+
+    @Override
+    public User register(String username, String displayName, String email)
+    {
+        User user = User.register(username, displayName, email);
+
+        return userRepository.save(user);
     }
 }
