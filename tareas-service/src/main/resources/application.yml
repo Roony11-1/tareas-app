@@ -22,6 +22,9 @@ spring:
 app:
   auth:
     client-id: ${AUTH_CLIENT_ID:tareas-web}
+    admin:
+      username: ${APP_ADMIN_USERNAME:admin}
+      password: ${APP_ADMIN_PASSWORD:admin}
     token:
       issuer: ${AUTH_ISSUER:http://localhost:8080}
       secret: ${AUTH_JWT_SECRET:Q0hBTkdFX01FX0lOX1BST0RVQ1RJT05fMzJfQllURVMhISE=}

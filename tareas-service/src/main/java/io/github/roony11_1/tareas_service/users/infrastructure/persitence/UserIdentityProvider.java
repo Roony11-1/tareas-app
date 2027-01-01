@@ -6,7 +6,7 @@ import org.springframework.stereotype.Component;
 
 import io.github.roony11_1.tareas_service.users.core.application.identity.IUserIdentityProvider;
 import io.github.roony11_1.tareas_service.users.core.application.identity.UserIdentity;
-import io.github.roony11_1.tareas_service.users.core.domain.models.User;
+import io.github.roony11_1.tareas_service.users.core.domain.models.GlobalRole;
 import io.github.roony11_1.tareas_service.users.core.domain.repository.IUserRepository;
 
 @Component
@@ -37,10 +37,8 @@ public class UserIdentityProvider implements IUserIdentityProvider
     }
 
     @Override
-    public User register(String username, String displayName, String email)
+    public boolean hasAdmin()
     {
-        User user = User.register(username, displayName, email);
-
-        return userRepository.save(user);
+        return userRepository.existsByRole(GlobalRole.ADMIN);
     }
 }

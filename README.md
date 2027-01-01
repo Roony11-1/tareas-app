@@ -37,7 +37,7 @@ El servicio queda en `http://localhost:8080`. Al iniciar, Flyway aplica las migr
 | `AUTH_JWT_SECRET` | Secreto Base64 de ejemplo | Clave HS256 (mínimo 32 bytes decodificados). **Cambiar en producción.** |
 | `AUTH_ISSUER` | `http://localhost:8080` | Issuer OAuth2/JWT; debe coincidir con la URL pública del backend. |
 | `AUTH_CLIENT_ID` | `tareas-web` | `client_id` del cliente OAuth2 público de la SPA. |
-| `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` | — | Reservadas para el bootstrap del administrador (T-20, pendiente). |
+| `APP_ADMIN_USERNAME` / `APP_ADMIN_PASSWORD` | `admin` / `admin` | Administrador inicial que crea `AdminBootstrapRunner` al arrancar si no existe ningún `ADMIN`. Cambiar en producción. |
 
 Los TTLs se configuran en `tareas-service/src/main/resources/application.yml` (`app.auth.token.access-token-ttl: 15m`, `refresh-token-ttl: 7d`).
 
