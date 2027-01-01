@@ -21,7 +21,8 @@ Esta sección define los nombres concretos que usan las tareas de las secciones 
 - **IDs:** UUID en path (`@PathVariable UUID`). Recurso inexistente, eliminado lógicamente o de otro proyecto → **404**; recurso existente sin permiso → **403**.
 - **Errores:** `ProblemDetail` (RFC 7807) con `type`, `title`, `status`, `detail`, `instance` y `traceId`; en validación se agrega `errors: [{field, message}]`.
 - **Códigos:** `400` validación/entrada inválida · `401` no autenticado o token inválido/expirado/revocado · `403` autenticado sin permiso (incluye `ADMIN` en proyectos y `VIEWER` escribiendo) · `404` no existe/eliminado · `409` conflicto de regla de negocio (duplicado, último `OWNER`, épica con tareas, transición de estado inválida).
-- **Estructura backend por módulo:** `io.github.roony11_1.tareas_service.<modulo>/{api,core/application/handlers,core/application/exceptions,core/domain/models,core/domain/repository,infrastructure/persistence}`. Módulos: `auth`, `users`, `projects`, `epics`, `tasks`, `milestones`; compartido en `shared/{config,infrastructure,web}`.
+- **Estructura backend por módulo:** `io.github.roony11_1.tareas_service.<modulo>/{api,core/application/handlers,core/application/exceptions,core/domain/models,core/domain/repository,infrastructure/persistence}`. Módulos: `auth`, `users`, `projects`; el módulo `projects` agrupa en subpaquetes por agregado (`project`, `member`, `epic`, `task`, `milestone`) dentro de `projects/core/domain/models` el dominio de proyectos, miembros, épicas, tareas e hitos con relaciones JPA entre agregados; compartido en `shared/{config,infrastructure,web}`.
+- **Referencias entre módulos:** las relaciones JPA (`@ManyToOne`/`@OneToMany`) solo se usan dentro del mismo módulo; las referencias a entidades de otro módulo (por ejemplo `User` desde `projects`) se persisten como `UUID` (`created_by`, `user_id`) sin asociación JPA cruzada.
 - **Estructura frontend:** `tareas-web/src/modules/<modulo>/{pages,components,hooks,services}` para `auth`, `projects`, `epics`, `tasks`, `milestones`, `members`, `profile`, `admin`; compartido en `tareas-web/src/shared/{api,components,guards,hooks,types}`.
 
 ### 0.2 Enumerados
@@ -159,13 +160,13 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 
 - [ ] **T-06 · Migraciones y entidades de los módulos de dominio**
   - [x] `V7__add_user_profile_and_role.sql`: agrega a `users` las columnas `role` (`ADMIN`/`USER`, NOT NULL DEFAULT `'USER'`), `display_name`, `email` (único, nullable), `created_at`, `deleted_at`; amplía entidad `User` y crea enum `GlobalRole`
-  - [ ] `V8__create_projects.sql`: tabla `projects` (`id`, `name`, `description`, `status`, `start_date`, `due_date`, `created_by`, `created_at`, `updated_at`, `deleted_at`) + entidad `Project` y enum `ProjectStatus`
-  - [ ] `V9__create_project_members.sql`: tabla `project_members` (`id`, `project_id` FK, `user_id` FK, `role`, `joined_at`, `removed_at`, UNIQUE `(project_id, user_id)`) + entidad `ProjectMember` y enum `ProjectRole`
-  - [ ] `V10__create_epics.sql`: tabla `epics` (`id`, `project_id` FK, `name`, `description`, `created_at`, `updated_at`, `deleted_at`) + entidad `Epic`
-  - [ ] `V11__create_tasks.sql`: tabla `tasks` (`id`, `project_id` FK, `epic_id` FK nullable, `parent_task_id` FK nullable autorreferencia, `title`, `description`, `status`, `priority`, `start_date`, `due_date`, `created_at`, `updated_at`, `deleted_at`) + tabla `task_assignees` (`task_id` FK, `user_id` FK, `assigned_at`, PK compuesta) + entidades `Task` y `TaskAssignee` y enums `TaskStatus`/`TaskPriority` (subtareas = filas de `tasks` con `parent_task_id`, un solo nivel)
-  - [ ] `V12__create_milestones.sql`: tabla `milestones` (`id`, `project_id` FK, `name`, `description`, `due_date`, `created_at`, `updated_at`, `deleted_at`) + entidad `Milestone`
+  - [x] `V8__create_projects.sql`: tabla `projects` (`id`, `name`, `description`, `status`, `start_date`, `due_date`, `created_by`, `created_at`, `updated_at`, `deleted_at`) + entidad `Project` (relación JPA `@OneToMany` con `ProjectMember`, `Epic`, `Task` y `Milestone`; `created_by` como `UUID` de `User` sin asociación cruzada) y enum `ProjectStatus`
+  - [x] `V9__create_project_members.sql`: tabla `project_members` (`id`, `project_id` FK, `user_id` FK, `role`, `joined_at`, `removed_at`, UNIQUE `(project_id, user_id)`) + entidad `ProjectMember` (relación JPA `@ManyToOne` con `Project`; `user_id` como `UUID` de `User`) y enum `ProjectRole`; las entidades viven en subpaquetes por agregado dentro de `projects/core/domain/models`
+  - [x] `V10__create_epics.sql`: tabla `epics` (`id`, `project_id` FK, `name`, `description`, `created_at`, `updated_at`, `deleted_at`) + entidad `Epic` (relaciones JPA con `Project` y `Task`)
+  - [x] `V11__create_tasks.sql`: tabla `tasks` (`id`, `project_id` FK, `epic_id` FK nullable, `parent_task_id` FK nullable autorreferencia, `title`, `description`, `status`, `priority`, `start_date`, `due_date`, `created_at`, `updated_at`, `deleted_at`) + tabla `task_assignees` (`task_id` FK, `user_id` FK, `assigned_at`, PK compuesta) + entidades `Task` (relaciones JPA con `Project`, `Epic`, tarea padre/subtareas y `TaskAssignee`) y `TaskAssignee` (relación JPA con `Task`; `user_id` como `UUID` de `User`) y enums `TaskStatus`/`TaskPriority` (subtareas = filas de `tasks` con `parent_task_id`, un solo nivel)
+  - [x] `V12__create_milestones.sql`: tabla `milestones` (`id`, `project_id` FK, `name`, `description`, `due_date`, `created_at`, `updated_at`, `deleted_at`) + entidad `Milestone` (relación JPA con `Project`)
   - [ ] Repositorios JPA por agregado con consultas de registros activos (`deleted_at IS NULL`, `removed_at IS NULL`)
-  - [ ] Índices en `project_id` (epics, tasks, milestones), `parent_task_id`, `epic_id`, `task_assignees.user_id` y `projects.created_by`
+  - [x] Índices en `project_id` (epics, tasks, milestones), `parent_task_id`, `epic_id`, `task_assignees.user_id`, `projects.created_by` y `project_members`
 
 - [ ] **T-07 · Eliminación lógica y definitiva (entidades de dominio)**
   - [ ] Columnas `deleted_at` en `projects`, `epics`, `tasks` y `milestones` (incluidas en T-06)
@@ -316,7 +317,7 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 ## 6. Backend — épicas, tareas, hitos y progreso (RF-4 a RF-8)
 
 - [ ] **T-24 · Gestión de épicas (RF-4.1–4.4)**
-  - [ ] Módulo backend `epics`: `api/EpicController`, handlers de aplicación, entidad `Epic`, repositorio y mapper
+  - [ ] Módulo backend `projects` (dominio épicas): `api/EpicController`, handlers de aplicación, entidad `Epic`, repositorio y mapper
   - [ ] Endpoint `GET /api/v1/projects/{projectId}/epics` → épicas activas del proyecto `{id, name, description, progress, taskCount}` (cualquier miembro, incluido `VIEWER`)
   - [ ] Endpoint `POST /api/v1/projects/{projectId}/epics` body `{name, description?}` → 201; `OWNER`/`COORDINATOR`/`COLLABORATOR` (`VIEWER` 403)
   - [ ] Endpoint `GET /api/v1/projects/{projectId}/epics/{epicId}` → detalle; 404 si no pertenece al proyecto o está eliminada
@@ -325,7 +326,7 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
   - [ ] Tests: CRUD por rol (VIEWER 403), épica con tareas activas 409, épica de otro proyecto 404
 
 - [ ] **T-25 · Gestión de tareas (RF-5.1–5.4)**
-  - [ ] Módulo backend `tasks`: `api/TaskController`, handlers, entidad `Task`, repositorio con filtros y mapper
+  - [ ] Módulo backend `projects` (dominio tareas): `api/TaskController`, handlers, entidad `Task`, repositorio con filtros y mapper
   - [ ] Endpoint `GET /api/v1/projects/{projectId}/tasks?status=&priority=&epicId=&assigneeId=&parent=false&q=&page=&size=` → lista paginada de tareas activas (por defecto excluye subtareas) con asignados; cualquier miembro
   - [ ] Endpoint `POST /api/v1/projects/{projectId}/tasks` body `{title, description?, epicId?, priority, startDate?, dueDate?}` → 201; `OWNER`/`COORDINATOR`/`COLLABORATOR`; estado inicial `PENDING`; valida épica del mismo proyecto y `dueDate >= startDate`
   - [ ] Endpoint `GET /api/v1/projects/{projectId}/tasks/{taskId}` → detalle con épica, asignados y subtareas; 404 si es de otro proyecto o está eliminada
@@ -351,7 +352,7 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
   - [ ] Tests: asignación múltiple, usuario no miembro 400/409, transición inválida 409, COLLABORATOR no asignado 403, resumen por miembro
 
 - [ ] **T-28 · Gestión de hitos (RF-7.1–7.3)**
-  - [ ] Módulo backend `milestones`: `api/MilestoneController`, handlers, entidad `Milestone`, repositorio y mapper
+  - [ ] Módulo backend `projects` (dominio hitos): `api/MilestoneController`, handlers, entidad `Milestone`, repositorio y mapper
   - [ ] Endpoint `GET /api/v1/projects/{projectId}/milestones` → hitos activos del proyecto (cualquier miembro)
   - [ ] Endpoint `POST /api/v1/projects/{projectId}/milestones` body `{name, description?, dueDate?}` → 201; `OWNER`/`COORDINATOR` (`COLLABORATOR`/`VIEWER` 403)
   - [ ] Endpoint `PATCH /api/v1/projects/{projectId}/milestones/{milestoneId}` body `{name?, description?, dueDate?}` → 200; `OWNER`/`COORDINATOR`
@@ -551,4 +552,5 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 | 2026-12-29 | — | Creación del documento. Premarcado inicial según evidencia de código: base Spring Boot/SQLite/Flyway, seguridad JWT/BCrypt/CORS y login backend (T-01, T-03–T-05, T-08–T-11, T-15). |
 | 2026-12-31 | T-15 | Lista desglosada por módulo backend, endpoint y pantalla (secciones 0.1–0.6, migraciones V4–V9, catálogo de endpoints/pantallas, matriz de permisos y transiciones de estado). Se corrigió el import de `@RequestBody` en `AuthController`; T-15 queda pendiente solo de la prueba manual del login. |
 | 2026-12-31 | T-04, T-05, T-06, T-08, T-09, T-13–T-18, T-20 | Migración de autenticación a Spring Authorization Server: dependencia `spring-boot-starter-oauth2-authorization-server`, cliente público `tareas-web` (`NONE`, grants `refresh_token` + `password`, `reuseRefreshTokens=false`), migraciones `V4`–`V6` de tablas SAS en SQLite, `V7` de perfil/rol, `TokenIssuanceService`, `JwtTokenCustomizer`, validador de revocación en `JwtDecoder`, converter/provider custom para `refresh_token` público en `/oauth2/token`, `RefreshTokenHandler`/`LogoutHandler` sobre SAS, `OAuth2AuthorizationDao` (JPA de solo lectura) para revocar todas las sesiones, `ICurrentUser`/`IHandler`, `AdminBootstrapRunner` (admin inicial `admin`/`admin` configurable por `APP_ADMIN_USERNAME`/`APP_ADMIN_PASSWORD`) y `GlobalExceptionHandler`. Eliminados `AuthSession`, `IAuthSessionRepository`, `ITokenProvider`, `IssuedTokens`, `JwtTokenProvider` y DTOs obsoletos. Migraciones de dominio de T-06 renumeradas a `V8`–`V12`. Flujos de auth verificados manualmente por HTTP; quedan pendientes tests automatizados. |
+| 2027-01-01 | T-06 | Modelos de dominio de gestión en subpaquetes por agregado dentro de `projects/core/domain/models` (`project`, `member`, `epic`, `task`, `milestone`): `Project`, `ProjectMember`, `Epic`, `Task`, `TaskAssignee`, `Milestone`, `ProjectStatus`, `ProjectRole`, `TaskStatus`, `TaskPriority` y `TaskAssigneeId`. Relaciones JPA solo dentro del módulo `projects` (`Project`↔`ProjectMember`/`Epic`/`Task`/`Milestone`, `Task`↔`Epic`/tarea padre/subtareas/`TaskAssignee`); referencias a `User` como `UUID` (`created_by`, `user_id`) sin asociación cruzada. Migraciones `V8`–`V12` con claves foráneas e índices; `mvnw test` (contexto + `ddl-auto: validate`) en verde. Los módulos backend de épicas, tareas e hitos se documentan dentro de `projects`. |
 | | | |

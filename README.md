@@ -26,7 +26,7 @@ cd tareas-service
 .\mvnw.cmd spring-boot:run
 ```
 
-El servicio queda en `http://localhost:8080`. Al iniciar, Flyway aplica las migraciones (`V1`–`V7`) sobre `tareas-service/data/tareas.db` y se siembra el cliente OAuth2 público `tareas-web`.
+El servicio queda en `http://localhost:8080`. Al iniciar, Flyway aplica las migraciones (`V1`–`V12`) sobre `tareas-service/data/tareas.db` y se siembra el cliente OAuth2 público `tareas-web`.
 
 ### Variables de entorno
 
@@ -94,8 +94,13 @@ Flyway en `tareas-service/src/main/resources/db/migration`:
 | `V5__create_oauth2_authorization.sql` | Autorizaciones y tokens OAuth2 de SAS. |
 | `V6__create_oauth2_authorization_consent.sql` | Consentimientos OAuth2 de SAS. |
 | `V7__add_user_profile_and_role.sql` | Perfil (`display_name`, `email`, `created_at`, `deleted_at`) y rol global en `users`. |
+| `V8__create_projects.sql` | Proyectos (`status`, fechas, `created_by` FK a `users`, `deleted_at`) e índice por creador. |
+| `V9__create_project_members.sql` | Miembros del proyecto (`project_id` FK, `user_id` FK, `role`, `joined_at`, `removed_at`, único `(project_id, user_id)`). |
+| `V10__create_epics.sql` | Épicas (`project_id` FK, nombre, descripción, `deleted_at`) e índice por proyecto. |
+| `V11__create_tasks.sql` | Tareas y subtareas (`project_id`, `epic_id`, `parent_task_id`, estado, prioridad, fechas, `deleted_at`) + asignados `task_assignees` con PK compuesta e índices. |
+| `V12__create_milestones.sql` | Hitos (`project_id` FK, nombre, descripción, `due_date`, `deleted_at`) e índice por proyecto. |
 
-Las migraciones de dominio pendientes (proyectos, miembros, épicas, tareas, hitos) continúan desde `V8` según [docs/gestion.md](docs/gestion.md).
+El dominio de gestión se agrupa en el módulo `projects` (`src/main/java/.../projects/core/domain/models/{project,member,epic,task,milestone}`) con relaciones JPA internas; las referencias a `User` se guardan como `UUID` sin asociación cruzada. Todos los esquemas de dominio se crean en `V8`–`V12` según [docs/gestion.md](docs/gestion.md).
 
 ## Pruebas
 
