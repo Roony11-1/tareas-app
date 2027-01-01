@@ -18,6 +18,4 @@ public interface ICurrentUser
     boolean hasRole(String role);
 
     boolean hasAnyRole(String... roles);
-
-    String auditComment(String prefix);
 }

@@ -94,18 +94,6 @@ public class SpringSecurityCurrentUser implements ICurrentUser
         return false;
     }
 
-    @Override
-    public String auditComment(String prefix)
-    {
-        String role = role().toUpperCase();
-        String username = username();
-        String firstName = username == null || username.isBlank()
-            ? "UNKNOWN"
-            : username.trim().split("\\s+")[0].toUpperCase();
-
-        return String.format("%s %s %s", prefix, role, firstName);
-    }
-
     private static Authentication requireAuthentication()
     {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
