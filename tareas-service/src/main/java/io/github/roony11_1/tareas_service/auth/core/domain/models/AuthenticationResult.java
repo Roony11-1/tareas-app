@@ -9,5 +9,4 @@ public record AuthenticationResult(
     String refreshToken,
     Instant accessTokenExpiresAt)
 {
-    
 }

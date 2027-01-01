@@ -1,4 +1,4 @@
-package io.github.roony11_1.tareas_service.auth.api.dto;
+package io.github.roony11_1.tareas_service.auth.api.dto.response;
 
 import java.time.Instant;
 import java.util.UUID;

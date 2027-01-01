@@ -1,0 +1,17 @@
+ALTER TABLE users
+    ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'USER';
+
+ALTER TABLE users
+    ADD COLUMN display_name VARCHAR(100);
+
+ALTER TABLE users
+    ADD COLUMN email VARCHAR(255);
+
+ALTER TABLE users
+    ADD COLUMN created_at BIGINT NOT NULL DEFAULT 0;
+
+ALTER TABLE users
+    ADD COLUMN deleted_at BIGINT;
+
+CREATE UNIQUE INDEX idx_users_email
+    ON users(email);

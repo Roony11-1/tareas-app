@@ -1,74 +1,46 @@
 package io.github.roony11_1.tareas_service.auth.core.application.handlers;
 
-import java.time.Instant;
-
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.stereotype.Service;
 
-import io.github.roony11_1.tareas_service.auth.core.application.crypto.PasswordHasher;
 import io.github.roony11_1.tareas_service.auth.core.application.exceptions.InvalidCredentialsException;
-import io.github.roony11_1.tareas_service.auth.core.application.tokens.ITokenProvider;
-import io.github.roony11_1.tareas_service.auth.core.application.tokens.IssuedTokens;
-import io.github.roony11_1.tareas_service.auth.core.domain.models.AuthSession;
+import io.github.roony11_1.tareas_service.auth.core.application.tokens.TokenIssuanceService;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.AuthenticationResult;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.Credentials;
-import io.github.roony11_1.tareas_service.auth.core.domain.models.StoredCredentials;
-import io.github.roony11_1.tareas_service.auth.core.domain.repository.IAuthSessionRepository;
-import io.github.roony11_1.tareas_service.auth.core.domain.repository.IStoredCredentialsRepository;
-import io.github.roony11_1.tareas_service.users.core.application.identity.IUserIdentityProvider;
-import io.github.roony11_1.tareas_service.users.core.application.identity.UserIdentity;
+import io.github.roony11_1.tareas_service.shared.application.IHandler;
 
 @Service
-public class AuthenticateHandler 
+public class AuthenticateHandler implements IHandler<Credentials, AuthenticationResult>
 {
-    private final IStoredCredentialsRepository credentialsRepository;
-    private final IAuthSessionRepository sessionRepository;
-    private final IUserIdentityProvider userIdentityProvider;
-    private final PasswordHasher passwordHasher;
-    private final ITokenProvider tokenProvider;
+    private final AuthenticationManager authenticationManager;
+    private final TokenIssuanceService tokenIssuanceService;
 
     public AuthenticateHandler(
-        IStoredCredentialsRepository credentialsRepository,
-        IAuthSessionRepository sessionRepository,
-        IUserIdentityProvider userIdentityProvider,
-        PasswordHasher passwordHasher,
-        ITokenProvider tokenProvider)
+        AuthenticationManager authenticationManager,
+        TokenIssuanceService tokenIssuanceService)
     {
-        this.credentialsRepository = credentialsRepository;
-        this.sessionRepository = sessionRepository;
-        this.userIdentityProvider = userIdentityProvider;
-        this.passwordHasher = passwordHasher;
-        this.tokenProvider = tokenProvider;
+        this.authenticationManager = authenticationManager;
+        this.tokenIssuanceService = tokenIssuanceService;
     }
 
+    @Override
     public AuthenticationResult handle(Credentials credentials)
     {
-        UserIdentity userIdentity = userIdentityProvider
-            .findByUsername(credentials.username())
-            .orElseThrow(InvalidCredentialsException::new);
+        try
+        {
+            Authentication authentication = authenticationManager.authenticate(
+                UsernamePasswordAuthenticationToken.unauthenticated(
+                    credentials.username(),
+                    credentials.password()));
 
-        StoredCredentials storedCredentials = credentialsRepository
-            .findById(userIdentity.id())
-            .orElseThrow(InvalidCredentialsException::new);
-
-        if (!passwordHasher.verify(credentials.password(), storedCredentials.getPasswordHash()))
+            return tokenIssuanceService.issueForPasswordAuthentication(authentication);
+        }
+        catch (AuthenticationException exception)
+        {
             throw new InvalidCredentialsException();
-
-        if (!userIdentity.isActive())
-            throw new InvalidCredentialsException();
-
-        IssuedTokens tokens = tokenProvider.issue(userIdentity.id());
-
-        AuthSession session = new AuthSession(
-            userIdentity.id(), 
-            tokens.refreshTokenHash(), 
-            tokens.refreshTokenExpiresAt());
-
-        sessionRepository.save(session);
-
-        return new AuthenticationResult(
-            userIdentity.id(),
-            tokens.accessToken(),
-            tokens.refreshToken(),
-            tokens.accessTokenExpiresAt());
+        }
     }
 }

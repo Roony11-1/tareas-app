@@ -6,6 +6,7 @@ Documento de gestión y seguimiento del avance. Cada tarea es clickeable y tiene
 - **Cómo usar:** marcar `- [x]` en la tarea y en cada criterio al cumplirlo. La tarea padre solo se marca completa cuando **todos** sus criterios están en `- [x]`.
 - **Premarcado inicial (29-12-2026):** se premarcó `[x]` solo lo verificable en el código existente en el repo (backend `tareas-service`, módulos de auth/usuarios). Es evidencia de código, no de ejecución: no se corrió la aplicación ni existen tests del login todavía. Si algo no funciona al probarlo, basta con desmarcarlo.
 - **Revisión (31-12-2026):** lista desglosada por módulo/endpoint/pantalla. Se detectó y **corrigió** el import de `RequestBody` en `AuthController` (ahora usa `org.springframework.web.bind.annotation.RequestBody`); T-15 queda pendiente solo de la prueba manual del endpoint.
+- **Migración a Spring Authorization Server (31-12-2026):** se reemplazó la emisión/validación propia de JWT y la tabla `auth_sessions` por Spring Authorization Server (SAS) con persistencia JDBC en SQLite: cliente público `tareas-web`, emisión de access token JWT HS256 y refresh token opaco con rotación, validación de revocación contra `oauth2_authorization`, endpoints propios `/api/v1/auth/*` y endpoint estándar `/oauth2/token`. Flujos verificados manualmente por HTTP (registro, login, refresh propio y estándar, reutilización de refresh, logout y revocación). Las migraciones de dominio de T-06 se renumeraron a partir de `V8`.
 
 ---
 
@@ -84,6 +85,7 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 | Auth | `POST /api/v1/auth/register` | T-18 |
 | Auth | `POST /api/v1/auth/refresh` | T-16 |
 | Auth | `POST /api/v1/auth/logout` | T-17 |
+| Auth (SAS) | `POST /oauth2/token` · `GET /.well-known/oauth-authorization-server` · `GET /.well-known/openid-configuration` · `GET /oauth2/jwks` | T-08, T-16 |
 | Usuarios | `GET /api/v1/users/me` · `PATCH /api/v1/users/me` · `PUT /api/v1/users/me/password` | T-19 |
 | Admin | `GET /api/v1/admin/users` · `GET /api/v1/admin/users/{userId}` · `PATCH .../status` · `PATCH .../role` · `DELETE .../{userId}` | T-20 |
 | Proyectos | `GET/POST /api/v1/projects` · `GET/PATCH/DELETE /api/v1/projects/{projectId}` · `DELETE .../permanent` | T-21, T-22 |
@@ -119,7 +121,7 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 
 - [x] **T-01 · Proyecto backend Spring Boot (infraestructura)**
   - [x] Java 25 LTS y Spring Boot 4.2.1 como starter padre (`tareas-service/pom.xml`)
-  - [x] Dependencias principales agregadas: WebMVC, Data JPA, Validation, Actuator, OAuth2 Resource Server, springdoc-openapi, Flyway, SQLite JDBC y Hibernate Community Dialects
+  - [x] Dependencias principales agregadas: WebMVC, Data JPA, Validation, Actuator, Spring Security, OAuth2 Resource Server, OAuth2 Authorization Server, springdoc-openapi, Flyway, SQLite JDBC y Hibernate Community Dialects
   - [x] Clase principal `TareasServiceApplication` ejecutable
   - [x] Maven Wrapper presente (`mvnw` / `mvnw.cmd` en `tareas-service/`)
 
@@ -142,22 +144,26 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 - [x] **T-04 · Esquema inicial de auth y usuarios con Flyway**
   - [x] Flyway habilitado con migraciones en `classpath:db/migration`
   - [x] `V1__create_auth_credentials.sql`: tabla `auth_credentials` con `password_hash` (sin contraseñas en texto plano)
-  - [x] `V2__create_auth_sessions.sql`: tabla `auth_sessions` con `refresh_token_hash` único, `expires_at`, `revoked_at` e índice por usuario
+  - [x] `V2__create_auth_sessions.sql`: legacy; la tabla `auth_sessions` se conserva por historial de Flyway pero ya no la usa la autenticación (reemplazada por las tablas de SAS)
   - [x] `V3__create_users.sql`: tabla `users` con `username` único y `status`
+  - [x] `V4__create_oauth2_registered_client.sql`: clientes OAuth2 registrados (`oauth2_registered_client`) para SAS
+  - [x] `V5__create_oauth2_authorization.sql`: autorizaciones, access/refresh tokens y metadatos (`oauth2_authorization`) para SAS
+  - [x] `V6__create_oauth2_authorization_consent.sql`: consentimientos OAuth2 (`oauth2_authorization_consent`) para SAS
+  - [x] `V7__add_user_profile_and_role.sql`: perfil y rol global en `users` (`role`, `display_name`, `email`, `created_at`, `deleted_at`)
 
 - [x] **T-05 · Entidades y repositorios JPA de auth/usuarios**
   - [x] Entidad `StoredCredentials` (`user_id`, `password_hash`) y repositorio JPA
-  - [x] Entidad `AuthSession` (hash de refresh token, creación, expiración, revocación) y repositorio JPA
-  - [x] Entidad `User` con `username` único y estado `ACTIVE` / `DISABLED`, y repositorio con búsqueda por username
-  - [x] `IUserIdentityProvider` resuelve la identidad del usuario por username para el login
+  - [x] Persistencia OAuth2 delegada en SAS: `JdbcRegisteredClientRepository`, `JdbcOAuth2AuthorizationService` y `JdbcOAuth2AuthorizationConsentService` (se eliminaron `AuthSession` e `IAuthSessionRepository`)
+  - [x] Entidad `User` con `username` único, estado `ACTIVE` / `DISABLED`, rol global `GlobalRole` (`ADMIN` / `USER`) y perfil, y repositorio con búsqueda por username
+  - [x] `IUserIdentityProvider` resuelve la identidad del usuario (id, username, estado, rol) para la emisión de tokens y validaciones
 
 - [ ] **T-06 · Migraciones y entidades de los módulos de dominio**
-  - [ ] `V4__add_user_profile_and_role.sql`: agrega a `users` las columnas `role` (`ADMIN`/`USER`, NOT NULL DEFAULT `'USER'`), `display_name`, `email` (único, nullable), `created_at`, `deleted_at`; amplía entidad `User` y crea enum `GlobalRole`
-  - [ ] `V5__create_projects.sql`: tabla `projects` (`id`, `name`, `description`, `status`, `start_date`, `due_date`, `created_by`, `created_at`, `updated_at`, `deleted_at`) + entidad `Project` y enum `ProjectStatus`
-  - [ ] `V6__create_project_members.sql`: tabla `project_members` (`id`, `project_id` FK, `user_id` FK, `role`, `joined_at`, `removed_at`, UNIQUE `(project_id, user_id)`) + entidad `ProjectMember` y enum `ProjectRole`
-  - [ ] `V7__create_epics.sql`: tabla `epics` (`id`, `project_id` FK, `name`, `description`, `created_at`, `updated_at`, `deleted_at`) + entidad `Epic`
-  - [ ] `V8__create_tasks.sql`: tabla `tasks` (`id`, `project_id` FK, `epic_id` FK nullable, `parent_task_id` FK nullable autorreferencia, `title`, `description`, `status`, `priority`, `start_date`, `due_date`, `created_at`, `updated_at`, `deleted_at`) + tabla `task_assignees` (`task_id` FK, `user_id` FK, `assigned_at`, PK compuesta) + entidades `Task` y `TaskAssignee` y enums `TaskStatus`/`TaskPriority` (subtareas = filas de `tasks` con `parent_task_id`, un solo nivel)
-  - [ ] `V9__create_milestones.sql`: tabla `milestones` (`id`, `project_id` FK, `name`, `description`, `due_date`, `created_at`, `updated_at`, `deleted_at`) + entidad `Milestone`
+  - [x] `V7__add_user_profile_and_role.sql`: agrega a `users` las columnas `role` (`ADMIN`/`USER`, NOT NULL DEFAULT `'USER'`), `display_name`, `email` (único, nullable), `created_at`, `deleted_at`; amplía entidad `User` y crea enum `GlobalRole`
+  - [ ] `V8__create_projects.sql`: tabla `projects` (`id`, `name`, `description`, `status`, `start_date`, `due_date`, `created_by`, `created_at`, `updated_at`, `deleted_at`) + entidad `Project` y enum `ProjectStatus`
+  - [ ] `V9__create_project_members.sql`: tabla `project_members` (`id`, `project_id` FK, `user_id` FK, `role`, `joined_at`, `removed_at`, UNIQUE `(project_id, user_id)`) + entidad `ProjectMember` y enum `ProjectRole`
+  - [ ] `V10__create_epics.sql`: tabla `epics` (`id`, `project_id` FK, `name`, `description`, `created_at`, `updated_at`, `deleted_at`) + entidad `Epic`
+  - [ ] `V11__create_tasks.sql`: tabla `tasks` (`id`, `project_id` FK, `epic_id` FK nullable, `parent_task_id` FK nullable autorreferencia, `title`, `description`, `status`, `priority`, `start_date`, `due_date`, `created_at`, `updated_at`, `deleted_at`) + tabla `task_assignees` (`task_id` FK, `user_id` FK, `assigned_at`, PK compuesta) + entidades `Task` y `TaskAssignee` y enums `TaskStatus`/`TaskPriority` (subtareas = filas de `tasks` con `parent_task_id`, un solo nivel)
+  - [ ] `V12__create_milestones.sql`: tabla `milestones` (`id`, `project_id` FK, `name`, `description`, `due_date`, `created_at`, `updated_at`, `deleted_at`) + entidad `Milestone`
   - [ ] Repositorios JPA por agregado con consultas de registros activos (`deleted_at IS NULL`, `removed_at IS NULL`)
   - [ ] Índices en `project_id` (epics, tasks, milestones), `parent_task_id`, `epic_id`, `task_assignees.user_id` y `projects.created_by`
 
@@ -172,15 +178,17 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 
 ## 3. Backend — plataforma compartida y seguridad
 
-- [x] **T-08 · Spring Security stateless con validación JWT**
-  - [x] Sesión stateless; CSRF, form login y HTTP Basic deshabilitados (`SecurityConfig`)
-  - [x] OAuth2 Resource Server con JWT (`oauth2ResourceServer().jwt()`)
-  - [x] Por defecto todo requiere autenticación; solo se permiten sin token login (`/api/v1/auth/**`) y Swagger/OpenAPI
+- [x] **T-08 · Spring Security stateless con Spring Authorization Server y Resource Server**
+  - [x] Cadena SAS (`@Order(1)`) para los endpoints OAuth2 (`/oauth2/**`, `/.well-known/**`) con `OAuth2AuthorizationServerConfigurer` y CSRF deshabilitado solo en esos endpoints
+  - [x] Cadena de API (`@Order(2)`) stateless con OAuth2 Resource Server JWT (`oauth2ResourceServer().jwt()`); form login, HTTP Basic y logout de sesión deshabilitados
+  - [x] Por defecto todo requiere autenticación; solo se permiten sin token `POST /api/v1/auth/login`, `POST /api/v1/auth/register`, `POST /api/v1/auth/refresh` y Swagger/OpenAPI/Actuator health
 
-- [x] **T-09 · Configuración JWT (issuer, secreto, TTLs)**
-  - [x] `JwtEncoder`/`JwtDecoder` Nimbus con HS256 y secreto configurable por `AUTH_JWT_SECRET`
-  - [x] Validación de secreto mínimo de 32 bytes al arrancar
-  - [x] Issuer `tareas-service`, access token TTL 15 min y refresh token TTL 7 días (`application.yml`)
+- [x] **T-09 · Configuración JWT y SAS (issuer, secreto, TTLs)**
+  - [x] `JwtEncoder`/`JwtDecoder` Nimbus con HS256 y secreto configurable por `AUTH_JWT_SECRET` (mínimo 32 bytes validado al arrancar)
+  - [x] Issuer configurable por `AUTH_ISSUER` (por defecto `http://localhost:8080`), validado por `JwtDecoder` y usado por `AuthorizationServerSettings`
+  - [x] Access token JWT de 15 min y refresh token opaco de 7 días configurados en `app.auth.token.*` y aplicados al cliente `tareas-web` (`reuseRefreshTokens=false`)
+  - [x] `OAuth2TokenGenerator` de SAS (`JwtGenerator` + `OAuth2RefreshTokenGenerator`) con customizer que emite `sub = userId`, `username`, `role` y `authorities`
+  - [x] Validación de revocación en cada petición: `OAuth2TokenValidator<Jwt>` consulta `OAuth2AuthorizationService.findByToken(token, ACCESS_TOKEN)` y rechaza tokens revocados/inexistentes
 
 - [x] **T-10 · Hash de contraseñas con BCrypt**
   - [x] `BCryptPasswordEncoder` con costo 12 (`PasswordEncoderConfig`)
@@ -202,58 +210,56 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 
 - [ ] **T-13 · Validación de entradas en endpoints**
   - [x] Dependencia Spring Validation agregada
-  - [x] DTO del login con `@NotBlank` y `@Valid` en el controller (`LoginRequest`)
-  - [ ] DTOs `record` con Jakarta Validation en todos los endpoints: register, refresh, logout, perfil, proyectos, miembros, épicas, tareas, subtareas, hitos y admin
-  - [ ] Reglas concretas: `username` 3–50 con `[a-zA-Z0-9._-]`, `password` 8–72, textos con `@Size` máxima, fechas ISO-8601 (`LocalDate`), IDs de path como UUID (`@PathVariable UUID`)
+  - [x] DTOs `record` con Jakarta Validation para auth: `LoginRequest`, `RegisterRequest` (username 3–50 `[a-zA-Z0-9._-]`, password 8–72, email válido), `RefreshTokenRequest`, `LogoutRequest`
+  - [ ] DTOs `record` con Jakarta Validation en el resto de endpoints: perfil, proyectos, miembros, épicas, tareas, subtareas, hitos y admin
+  - [x] Reglas concretas de auth: `username` 3–50 con `[a-zA-Z0-9._-]`, `password` 8–72, `@Size` máxima; falta fechas ISO-8601 y path UUID en módulos de dominio
   - [ ] Validaciones de dominio en capa de aplicación: `dueDate >= startDate`, épica del mismo proyecto, asignados miembros activos del proyecto, subtarea de un solo nivel
-  - [ ] Respuesta 400 con `errors: [{field, message}]` por campo inválido
-  - [ ] JSON malformado o tipo incorrecto → 400 con mensaje genérico, sin detalles técnicos (RNF-4.3)
+  - [x] Respuesta 400 con `errors: [{field, message}]` por campo inválido
+  - [x] JSON malformado o tipo incorrecto → 400 con mensaje genérico, sin detalles técnicos (RNF-4.3)
 
 - [ ] **T-14 · Manejo global de errores (backend)**
-  - [x] Excepción `InvalidCredentialsException` definida y lanzada ante credenciales inválidas o usuario inactivo
-  - [ ] Excepciones de dominio: `ResourceNotFoundException` (404), `ForbiddenOperationException` (403), `ConflictException` (409), `InvalidTokenException` (401)
-  - [ ] `@RestControllerAdvice GlobalExceptionHandler` con `ProblemDetail` (RFC 7807) y `errors[]` para validación
+  - [x] Excepciones de dominio: `InvalidCredentialsException` (401), `InvalidTokenException` (401), `UsernameAlreadyExistsException` (409); faltan `ResourceNotFoundException` (404), `ForbiddenOperationException` (403) y `ConflictException` (409)
+  - [x] `@RestControllerAdvice GlobalExceptionHandler` con `ProblemDetail` (RFC 7807), `errors[]` para validación y mapeo de excepciones de integridad/JSON malformado a 409/400
   - [ ] `AuthenticationEntryPoint` y `AccessDeniedHandler` propios que devuelven 401/403 en JSON con el mismo formato (token ausente/expirado/inválido/revocado y acceso denegado)
   - [ ] Respuestas sin stack traces, SQL ni nombres de tablas; log interno con traza y `traceId` incluido en la respuesta
   - [ ] Tests del handler global para 400, 401, 403, 404 y 409
 
 ## 4. Backend — autenticación, usuarios y administración (RF-1, RF-9)
 
-- [ ] **T-15 · Login de usuario (RF-1.1, RNF-1.1, RNF-1.2)**
-  - [x] Corregir `AuthController.login`: usar `org.springframework.web.bind.annotation.RequestBody`
-  - [x] Endpoint `POST /api/v1/auth/login` que recibe username y contraseña
-  - [x] Verifica que el usuario exista y esté activo; en caso contrario rechaza la autenticación
-  - [x] Verifica la contraseña contra el hash BCrypt almacenado
-  - [x] Emite access token JWT (HS256, issuer, subject = userId, expiración según TTL)
-  - [x] Genera refresh token aleatorio seguro, guarda su hash SHA-256 y crea la `AuthSession` con expiración
-  - [x] Respuesta con `userId`, access token, refresh token y expiración del access token
-  - [ ] Prueba manual con `curl`/Swagger: `POST /api/v1/auth/login` → 200 con tokens; contraseña incorrecta → 401
+- [x] **T-15 · Login de usuario (RF-1.1, RNF-1.1, RNF-1.2)**
+  - [x] Endpoint `POST /api/v1/auth/login` que recibe `{username, password}` (`LoginRequest`)
+  - [x] `AuthenticateHandler` autentica con `AuthenticationManager` (`DaoAuthenticationProvider` + `UserDetailsServiceImpl`): usuario existente/activo y contraseña contra hash BCrypt (usuario inactivo → 401)
+  - [x] Emite tokens con `TokenIssuanceService` usando `OAuth2TokenGenerator` de SAS: access token JWT HS256 (`sub = userId`, `username`, `role`, `authorities`, issuer y TTL)
+  - [x] Persiste la autorización OAuth2 (`oauth2_authorization`) con refresh token opaco de SAS y expiración según TTL
+  - [x] Respuesta 200 con `{userId, accessToken, refreshToken, accessTokenExpiresAt}`; credenciales inválidas → 401 `ProblemDetail`
+  - [x] Verificado manualmente por HTTP: login 200 con tokens, JWT con `sub = userId`, contraseña incorrecta 401
 
 - [ ] **T-16 · Renovación del access token con refresh token (RF-1.4)**
-  - [x] El refresh token se emite en el login y se almacena hasheado, con expiración, en `auth_sessions`
-  - [ ] Endpoint `POST /api/v1/auth/refresh` (público) body `{refreshToken}` → 200 `{accessToken, refreshToken, accessTokenExpiresAt}`; rota el refresh token (revoca la sesión anterior y crea una nueva)
-  - [ ] Handler `RefreshTokenHandler`: busca la sesión por hash SHA-256; valida no revocada, no expirada y usuario `ACTIVE`; si no → 401
-  - [ ] Reutilización de un refresh token ya rotado o revocado → 401
-  - [ ] `SecurityConfig`: permitir sin token solo `/api/v1/auth/login`, `/api/v1/auth/register` y `/api/v1/auth/refresh` (dejar de permitir `/api/v1/auth/**` completo)
+  - [x] El refresh token se emite en el login y se persiste mediante `JdbcOAuth2AuthorizationService` en `oauth2_authorization`
+  - [x] Endpoint `POST /api/v1/auth/refresh` (público) body `{refreshToken}` → 200 `{accessToken, refreshToken, accessTokenExpiresAt}`; rota el refresh token (`reuseRefreshTokens=false`)
+  - [x] Handler `RefreshTokenHandler`: delega en `OAuth2RefreshTokenAuthenticationProvider` con cliente público `tareas-web`; valida refresh vigente y usuario `ACTIVE`; si no → 401
+  - [x] Reutilización de un refresh token ya rotado o revocado → 401 en `/api/v1/auth/refresh`
+  - [x] `SecurityConfig`: permitir sin token solo `/api/v1/auth/login`, `/api/v1/auth/register` y `/api/v1/auth/refresh`
+  - [x] Endpoint estándar `POST /oauth2/token` con `grant_type=refresh_token`, `refresh_token` y `client_id=tareas-web` (sin secreto) soportado mediante converter/provider custom de cliente público; rotación verificada y reutilización → 400 `invalid_grant`
   - [ ] Tests unitarios: refresh vigente (rota), expirado (401), revocado (401), inexistente (401), usuario deshabilitado (401)
 
 - [ ] **T-17 · Logout y revocación de tokens (RF-1.2)**
-  - [x] El esquema de sesiones contempla revocación (`revoked_at`) y expiración
-  - [ ] Endpoint `POST /api/v1/auth/logout` (autenticado) body `{refreshToken, allSessions?}` → 204; revoca la sesión del refresh token si pertenece al usuario autenticado (o todas sus sesiones si `allSessions=true`)
-  - [ ] Access token incluye claim `sid` (UUID de `auth_sessions`) además de `sub`, `iss`, `exp` (`JwtTokenProvider`)
-  - [ ] Validador/filtro `SessionRevocationFilter` (o `OAuth2TokenValidator` custom) verifica en cada petición autenticada que la sesión `sid` siga activa; sesión revocada/expirada → 401
-  - [ ] Logout invalida refresh y access token de la sesión: llamadas posteriores con ese access token reciben 401
+  - [x] `POST /api/v1/auth/logout` (autenticado con Bearer) body opcional `{refreshToken?, allSessions?}` → 204; elimina la autorización OAuth2 correspondiente (refresh y access token) si pertenece al usuario autenticado, o todas sus autorizaciones si `allSessions=true`
+  - [x] Access token incluye `sub = userId`, `username`, `role`, `authorities`, `iss`, `exp`; la autorización SAS es la fuente de verdad de la sesión
+  - [x] Validador custom `OAuth2TokenValidator<Jwt>` integrado en `JwtDecoder` verifica en cada petición autenticada que el access token exista y esté activo en `oauth2_authorization`; token revocado/expirado/inexistente → 401
+  - [x] Logout invalida refresh y access token: peticiones posteriores con ese access token reciben 401 y el refresh devuelve 401 (propio) / 400 `invalid_grant` (estándar)
+  - [x] Verificado manualmente por HTTP: logout 204, access token revocado 401, refresh posterior 401, logout sin token 401
   - [ ] Tests: logout 204, refresh posterior 401, petición con access token revocado 401, logout sin token 401
 
 - [ ] **T-18 · Registro de nuevos usuarios (RF-1.3)**
-  - [x] Tabla/entidad `users` con `username` único y estado de cuenta
+  - [x] Tabla/entidad `users` con `username` único, estado de cuenta, rol global `USER` y perfil opcional
   - [x] `PasswordHasher.hash()` disponible para persistir la contraseña hasheada
-  - [ ] Endpoint `POST /api/v1/auth/register` (público) body `{username, password, displayName?, email?}` → 201 `{id, username, displayName, email, role:"USER", status:"ACTIVE"}`
-  - [ ] Handler `RegisterUserHandler`: valida formato y unicidad de username (409 si existe), hashea la contraseña y crea `users` + `auth_credentials` en una sola transacción con rol `USER` y estado `ACTIVE`
-  - [ ] No se permite autorregistro de `ADMIN` (el campo rol se ignora/rechaza si se envía)
+  - [x] Endpoint `POST /api/v1/auth/register` (público) body `{username, password, displayName?, email?}` → 201 `{id, username, displayName, email, role:"USER", status:"ACTIVE"}`
+  - [x] Handler `RegisterHandler` transaccional: valida formato (Jakarta Validation) y unicidad de username (409 si existe), hashea la contraseña y crea `users` + `auth_credentials` en una sola transacción con rol `USER` y estado `ACTIVE`
+  - [x] No se permite autorregistro de `ADMIN` (el DTO no acepta el campo rol y el handler siempre crea `USER`)
   - [ ] Pantalla `/register` (`RegisterPage`) con React Hook Form: username, password, confirmación, displayName/email opcionales, enlace a `/login`
   - [ ] Manejo en UI de 400 (errores por campo) y 409 (username duplicado); tras éxito redirigir a `/login` con toast
-  - [ ] Se rechazan username duplicados y datos inválidos; el usuario recién registrado puede iniciar sesión
+  - [x] Se rechazan username duplicados y datos inválidos; el usuario recién registrado puede iniciar sesión (verificado por HTTP: 201, duplicado 409, validación 400, login posterior 200)
   - [ ] Tests: registro 201, duplicado 409, validación 400, login posterior 200
 
 - [ ] **T-19 · Perfil del usuario autenticado (RF-1.5)**
@@ -267,7 +273,7 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 
 - [ ] **T-20 · Roles globales y administración de la plataforma (RF-9, RNF-1.3)**
   - [x] Estado de cuenta modelado (`ACTIVE` / `DISABLED`) en `User`/`UserStatus`
-  - [ ] Rol global `ADMIN` / `USER` incorporado a `users` (migración V4) y al JWT como claim `role`/authority `ROLE_<rol>`
+  - [x] Rol global `ADMIN` / `USER` incorporado a `users` (`V7__add_user_profile_and_role.sql`) y al JWT como claim `role` y `authorities: ["ROLE_<rol>"]`
   - [ ] `AdminBootstrapRunner`: crea el primer usuario `ADMIN` al arrancar si no existe ninguno, leyendo `APP_ADMIN_USERNAME` y `APP_ADMIN_PASSWORD` del entorno (sin credenciales en el código)
   - [ ] `SecurityConfig`: `/api/v1/admin/**` → `hasRole('ADMIN')`; `/api/v1/projects/**` → `hasRole('USER')` (ADMIN recibe 403); resto autenticado
   - [ ] `GET /api/v1/admin/users?status=&q=&page=&size=` → página de usuarios `{content, totalElements, page, size}` sin `password_hash`
@@ -474,9 +480,9 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 
 - [ ] **T-43 · Pruebas automatizadas del backend (RNF-5.3)**
   - [x] Test de humo de arranque del contexto (`contextLoads`)
-  - [ ] Tests unitarios `AuthenticateHandler`: credenciales válidas, inválidas y usuario inactivo (la clase se eliminó en `e02613a`; reponerla)
-  - [ ] Tests unitarios de `RegisterUserHandler`, `RefreshTokenHandler` y `LogoutHandler`
-  - [ ] Tests de emisión/validación JWT: claims `sub`/`sid`/`iss`/`exp`, HS256 y revocación por sesión
+  - [ ] Tests unitarios `AuthenticateHandler`: credenciales válidas, inválidas y usuario inactivo
+  - [ ] Tests unitarios de `RegisterHandler`, `RefreshTokenHandler` y `LogoutHandler`
+  - [ ] Tests de emisión/validación JWT con SAS: claims `sub`/`iss`/`exp`/`username`/`role`/`authorities`, HS256, rotación de refresh y revocación contra `oauth2_authorization`
   - [ ] Tests de autorización con MockMvc (401/403): auth, perfil, admin, proyectos y roles de proyecto
   - [ ] Tests de validación (400) y del `GlobalExceptionHandler`
   - [ ] Tests de persistencia con `@DataJpaTest` + Flyway sobre SQLite en archivo temporal (`@TempDir`)
@@ -515,7 +521,7 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 
 - [ ] **T-48 · Servicio local en Windows 11**
   - [ ] Empaquetar `tareas-service` con `mvn package` (jar ejecutable) usando perfil `prod`
-  - [ ] Configuración externa por entorno: `AUTH_JWT_SECRET` (≥ 32 bytes), ruta del archivo SQLite (`APP_DB_PATH`/`spring.datasource.url`), `APP_RETENTION_DAYS`, `APP_ADMIN_USERNAME` y `APP_ADMIN_PASSWORD`
+  - [ ] Configuración externa por entorno: `AUTH_JWT_SECRET` (≥ 32 bytes), `AUTH_ISSUER`, `AUTH_CLIENT_ID`, ruta del archivo SQLite (`APP_DB_PATH`/`spring.datasource.url`), `APP_RETENTION_DAYS`, `APP_ADMIN_USERNAME` y `APP_ADMIN_PASSWORD`
   - [ ] Registro como servicio local de Windows (NSSM o Programador de tareas al inicio) con reinicio automático ante fallo (RNF-6.2)
   - [ ] Logs a archivo con rotación (`logging.file.name`) para diagnóstico
   - [ ] Verificación: reiniciar el equipo → `GET /actuator/health` responde `UP` y la SPA carga
@@ -544,4 +550,5 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 | :--- | :--- | :--- |
 | 2026-12-29 | — | Creación del documento. Premarcado inicial según evidencia de código: base Spring Boot/SQLite/Flyway, seguridad JWT/BCrypt/CORS y login backend (T-01, T-03–T-05, T-08–T-11, T-15). |
 | 2026-12-31 | T-15 | Lista desglosada por módulo backend, endpoint y pantalla (secciones 0.1–0.6, migraciones V4–V9, catálogo de endpoints/pantallas, matriz de permisos y transiciones de estado). Se corrigió el import de `@RequestBody` en `AuthController`; T-15 queda pendiente solo de la prueba manual del login. |
+| 2026-12-31 | T-04, T-05, T-06, T-08, T-09, T-13–T-18, T-20 | Migración de autenticación a Spring Authorization Server: dependencia `spring-boot-starter-oauth2-authorization-server`, cliente público `tareas-web` (`NONE`, grants `refresh_token` + `password`, `reuseRefreshTokens=false`), migraciones `V4`–`V6` de tablas SAS en SQLite, `V7` de perfil/rol, `TokenIssuanceService`, `JwtTokenCustomizer`, validador de revocación en `JwtDecoder`, converter/provider custom para `refresh_token` público en `/oauth2/token`, `RefreshTokenHandler`/`LogoutHandler` sobre SAS, `OAuth2AuthorizationDao` (JPA de solo lectura) para revocar todas las sesiones, `ICurrentUser`/`IHandler` y `GlobalExceptionHandler`. Eliminados `AuthSession`, `IAuthSessionRepository`, `ITokenProvider`, `IssuedTokens`, `JwtTokenProvider` y DTOs obsoletos. Migraciones de dominio de T-06 renumeradas a `V8`–`V12`. Flujos de auth verificados manualmente por HTTP; quedan pendientes tests automatizados. |
 | | | |

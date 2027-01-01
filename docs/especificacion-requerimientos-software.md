@@ -89,7 +89,7 @@ El sistema estará diseñado para desplegarse localmente en una computadora pers
 
 La comunicación entre el frontend y el backend se realizará mediante HTTP a través de una API RESTful.
 
-La autenticación utilizará tokens JWT, permitiendo desacoplar la validación de identidad de la interfaz de usuario y facilitando una eventual integración con otros servicios o componentes distribuidos.
+La autenticación se implementará con OAuth 2.0 mediante Spring Authorization Server embebido en el backend: emite access tokens JWT firmados con HS256 (de corta vigencia) y refresh tokens opacos con rotación, y expone tanto endpoints propios para la SPA (`/api/v1/auth/*`) como los endpoints estándar de OAuth 2.0/OIDC (`/oauth2/token`, metadata y JWKS). El mismo servicio actúa como Resource Server validando los JWT y su revocación en cada petición, lo que permite desacoplar la validación de identidad de la interfaz de usuario y facilita una eventual integración con otros servicios o componentes distribuidos.
 
 Aunque el despliegue inicial será local y centralizado, la arquitectura deberá procurar una separación clara de responsabilidades para facilitar su evolución.
 
@@ -103,9 +103,10 @@ Aunque el despliegue inicial será local y centralizado, la arquitectura deberá
 
 #### Autenticación
 
+- Registro público de nuevos usuarios con rol global `USER`.
 - Inicio de sesión y cierre de sesión.
 - Validación de credenciales.
-- Emisión, renovación y revocación de tokens JWT (acceso y renovación).
+- Emisión, renovación con rotación y revocación de tokens OAuth 2.0 (access token JWT y refresh token opaco) mediante Spring Authorization Server, con endpoints propios de la SPA y endpoints estándar OAuth 2.0/OIDC.
 
 #### Autorización
 
@@ -189,7 +190,9 @@ Usuario `USER` incorporado a un proyecto con un rol específico (puede tener dis
 ### Interfaz de servidor
 
 - Endpoints RESTful JSON para auth, usuarios/perfil, proyectos, épicas, tareas/subtareas, hitos y administración del sistema.
-- JWT de corta vigencia con refresh token y revocación.
+- Endpoints propios de autenticación bajo `/api/v1/auth/*` (`login`, `register`, `refresh`, `logout`) y endpoints estándar de Spring Authorization Server (`/oauth2/token`, `/.well-known/oauth-authorization-server`, `/.well-known/openid-configuration`, `/oauth2/jwks`) con cliente público `tareas-web`.
+- Access token JWT HS256 de corta vigencia y refresh token opaco con rotación (`reuseRefreshTokens=false`), revocación explícita en logout y validación de revocación contra las autorizaciones persistidas.
+- Persistencia de clientes y autorizaciones OAuth 2.0 en SQLite mediante las tablas JDBC de Spring Authorization Server.
 - Validación de entradas en todos los endpoints.
 
 ## Requisitos Funcionales
@@ -199,9 +202,9 @@ Usuario `USER` incorporado a un proyecto con un rol específico (puede tener dis
 | Número de requisito | Nombre de requisito | Prioridad del requisito |
 | :--- | :--- | :--- |
 | **RF-1.1** | El sistema debe permitir a un usuario autenticarse mediante nombre de usuario y contraseña. | Alta/Esencial |
-| **RF-1.2** | El sistema debe permitir el cierre de sesión y la revocación de los tokens de autenticación. | Alta/Esencial |
-| **RF-1.3** | El sistema debe permitir registrar nuevos usuarios mediante un formulario de registro. | Alta/Esencial |
-| **RF-1.4** | El sistema debe permitir renovar el token de acceso mediante un token de renovación válido y revocable. | Alta/Esencial |
+| **RF-1.2** | El sistema debe permitir el cierre de sesión y la revocación de los tokens de autenticación (access y refresh), de modo que un token revocado sea rechazado en peticiones posteriores. | Alta/Esencial |
+| **RF-1.3** | El sistema debe permitir registrar nuevos usuarios mediante un formulario de registro, asignando siempre el rol global `USER`. | Alta/Esencial |
+| **RF-1.4** | El sistema debe permitir renovar el token de acceso mediante un token de renovación válido y revocable, rotando el refresh token en cada renovación y rechazando su reutilización. | Alta/Esencial |
 | **RF-1.5** | El sistema debe permitir consultar y actualizar la información del perfil del usuario autenticado. | Media/Deseable |
 
 ### RF-2. Gestión de proyectos
@@ -338,7 +341,7 @@ Usuario `USER` incorporado a un proyecto con un rol específico (puede tener dis
 
 ## Criterios de aceptación
 
-- Un usuario `USER` puede registrarse, iniciar sesión, renovar su token, cerrar sesión y revocar tokens invalidando accesos posteriores con el token revocado.
+- Un usuario `USER` puede registrarse, iniciar sesión, renovar su token con rotación del refresh token, cerrar sesión y revocar tokens invalidando accesos posteriores con el token revocado (tanto en los endpoints propios `/api/v1/auth/*` como en `POST /oauth2/token`).
 - Un usuario `ADMIN` accede al panel administrativo y es rechazado (HTTP 403) en endpoints de proyectos/tareas.
 - Un `Observador` puede consultar proyectos, épicas, tareas e hitos, pero recibe rechazo (HTTP 403) al intentar crear, modificar o eliminar.
 - Al completar tareas en un proyecto, el porcentaje de progreso calculado refleja el cambio dentro de los tiempos definidos en `RNF-2.1` y `RNF-2.2`.

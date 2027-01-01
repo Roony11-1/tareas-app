@@ -19,9 +19,13 @@ public class UserIdentityProvider implements IUserIdentityProvider
     }
 
     @Override
-    public Optional<UserIdentity> findByUsername(String username) 
+    public Optional<UserIdentity> findByUsername(String username)
     {
         return userRepository.findByUsername(username)
-            .map(user -> new UserIdentity(user.getId(), user.getStatus()));
+            .map(user -> new UserIdentity(
+                user.getId(),
+                user.getUsername(),
+                user.getStatus(),
+                user.getRole()));
     }
 }

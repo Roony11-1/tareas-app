@@ -21,8 +21,9 @@ spring:
 
 app:
   auth:
+    client-id: ${AUTH_CLIENT_ID:tareas-web}
     token:
-      issuer: tareas-service
+      issuer: ${AUTH_ISSUER:http://localhost:8080}
       secret: ${AUTH_JWT_SECRET:Q0hBTkdFX01FX0lOX1BST0RVQ1RJT05fMzJfQllURVMhISE=}
       access-token-ttl: 15m
       refresh-token-ttl: 7d
