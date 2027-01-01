@@ -27,6 +27,7 @@ import org.springframework.security.oauth2.server.authorization.token.OAuth2Toke
 import org.springframework.stereotype.Service;
 
 import io.github.roony11_1.tareas_service.auth.core.application.exceptions.InvalidCredentialsException;
+import io.github.roony11_1.tareas_service.auth.core.application.sessions.AuthorizationSessionService;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.AuthenticationResult;
 import io.github.roony11_1.tareas_service.users.core.application.identity.IUserIdentityProvider;
 import io.github.roony11_1.tareas_service.users.core.application.identity.UserIdentity;
@@ -46,6 +47,7 @@ public class TokenIssuanceService
     private final OAuth2TokenGenerator<? extends OAuth2Token> tokenGenerator;
     private final AuthorizationServerSettings authorizationServerSettings;
     private final IUserIdentityProvider userIdentityProvider;
+    private final AuthorizationSessionService authorizationSessions;
     private final String clientId;
 
     public TokenIssuanceService(
@@ -54,6 +56,7 @@ public class TokenIssuanceService
         OAuth2TokenGenerator<? extends OAuth2Token> tokenGenerator,
         AuthorizationServerSettings authorizationServerSettings,
         IUserIdentityProvider userIdentityProvider,
+        AuthorizationSessionService authorizationSessions,
         @Value("${app.auth.client-id:tareas-web}") String clientId)
     {
         this.registeredClientRepository = registeredClientRepository;
@@ -61,6 +64,7 @@ public class TokenIssuanceService
         this.tokenGenerator = tokenGenerator;
         this.authorizationServerSettings = authorizationServerSettings;
         this.userIdentityProvider = userIdentityProvider;
+        this.authorizationSessions = authorizationSessions;
         this.clientId = clientId;
     }
 
@@ -92,7 +96,9 @@ public class TokenIssuanceService
         OAuth2AccessToken accessToken = generateAccessToken(contextBuilder, authorizationBuilder, scopes);
         OAuth2RefreshToken refreshToken = generateRefreshToken(contextBuilder, authorizationBuilder);
 
-        authorizationService.save(authorizationBuilder.build());
+        OAuth2Authorization authorization = authorizationBuilder.build();
+        authorizationService.save(authorization);
+        authorizationSessions.assignUserId(authorization.getId(), identity.id());
 
         return new AuthenticationResult(
             identity.id(),

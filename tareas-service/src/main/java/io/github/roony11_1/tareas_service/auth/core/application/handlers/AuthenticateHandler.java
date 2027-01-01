@@ -10,10 +10,9 @@ import io.github.roony11_1.tareas_service.auth.core.application.exceptions.Inval
 import io.github.roony11_1.tareas_service.auth.core.application.tokens.TokenIssuanceService;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.AuthenticationResult;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.Credentials;
-import io.github.roony11_1.tareas_service.shared.application.IHandler;
 
 @Service
-public class AuthenticateHandler implements IHandler<Credentials, AuthenticationResult>
+public class AuthenticateHandler
 {
     private final AuthenticationManager authenticationManager;
     private final TokenIssuanceService tokenIssuanceService;
@@ -26,8 +25,7 @@ public class AuthenticateHandler implements IHandler<Credentials, Authentication
         this.tokenIssuanceService = tokenIssuanceService;
     }
 
-    @Override
-    public AuthenticationResult handle(Credentials credentials)
+    public AuthenticationResult authenticate(Credentials credentials)
     {
         try
         {

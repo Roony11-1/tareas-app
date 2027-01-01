@@ -3,6 +3,7 @@ CREATE TABLE oauth2_authorization
     id varchar(100) NOT NULL,
     registered_client_id varchar(100) NOT NULL,
     principal_name varchar(200) NOT NULL,
+    user_id BLOB,
     authorization_grant_type varchar(100) NOT NULL,
     authorized_scopes varchar(1000) DEFAULT NULL,
     attributes blob DEFAULT NULL,
@@ -35,3 +36,6 @@ CREATE TABLE oauth2_authorization
     device_code_metadata blob DEFAULT NULL,
     PRIMARY KEY (id)
 );
+
+CREATE INDEX idx_oauth2_authorization_user_id
+ON oauth2_authorization(user_id);

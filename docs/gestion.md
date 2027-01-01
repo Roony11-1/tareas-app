@@ -264,9 +264,9 @@ Cualquier otra transición → **409**. El estado inicial al crear una tarea/sub
 
 - [ ] **T-19 · Perfil del usuario autenticado (RF-1.5)**
   - [x] Base de identidad por username resuelta desde persistencia (`IUserIdentityProvider`)
-  - [ ] Endpoint `GET /api/v1/users/me` → 200 `{id, username, displayName, email, role, status, createdAt}`
-  - [ ] Endpoint `PATCH /api/v1/users/me` body `{displayName?, email?}` → 200 perfil actualizado (solo columnas propias; no permite cambiar username, rol ni estado)
-  - [ ] Endpoint `PUT /api/v1/users/me/password` body `{currentPassword, newPassword}` → 204; verifica contraseña actual (400/401 si no coincide) y revoca las demás sesiones del usuario
+  - [x] Endpoint `GET /api/v1/users/me` → 200 `{id, username, displayName, email, role, status, createdAt}`
+  - [x] Endpoint `PATCH /api/v1/users/me` body `{displayName?, email?}` → 200 perfil actualizado (solo columnas propias; no permite cambiar username, rol ni estado)
+  - [x] Endpoint `PUT /api/v1/users/me/password` body `{currentPassword, newPassword}` → 204; verifica contraseña actual (400/401 si no coincide) y revoca las demás sesiones del usuario
   - [ ] El id del usuario se toma siempre del JWT (`sub`); nunca de path/body
   - [ ] Un usuario solo puede consultar/actualizar su propio perfil (no existe endpoint para modificar otro perfil fuera de admin)
   - [ ] Tests: perfil 200, sin token 401, contraseña actual incorrecta 400, cambio de contraseña revoca otras sesiones

@@ -16,28 +16,31 @@ import io.github.roony11_1.tareas_service.auth.api.dto.request.RegisterRequest;
 import io.github.roony11_1.tareas_service.auth.api.dto.response.AuthenticationResponse;
 import io.github.roony11_1.tareas_service.auth.api.dto.response.RefreshTokenResponse;
 import io.github.roony11_1.tareas_service.auth.api.dto.response.RegisterResponse;
+import io.github.roony11_1.tareas_service.auth.core.application.handlers.AuthenticateHandler;
+import io.github.roony11_1.tareas_service.auth.core.application.handlers.LogoutHandler;
+import io.github.roony11_1.tareas_service.auth.core.application.handlers.RefreshTokenHandler;
+import io.github.roony11_1.tareas_service.auth.core.application.handlers.RegisterHandler;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.AuthenticationResult;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.Credentials;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.LogoutCommand;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.RefreshTokenCommand;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.RegisterUserCommand;
-import io.github.roony11_1.tareas_service.shared.application.IHandler;
 import io.github.roony11_1.tareas_service.users.core.domain.models.User;
 
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController
 {
-    private final IHandler<Credentials, AuthenticationResult> authenticateHandler;
-    private final IHandler<RegisterUserCommand, User> registerHandler;
-    private final IHandler<RefreshTokenCommand, AuthenticationResult> refreshTokenHandler;
-    private final IHandler<LogoutCommand, Void> logoutHandler;
+    private final AuthenticateHandler authenticateHandler;
+    private final RegisterHandler registerHandler;
+    private final RefreshTokenHandler refreshTokenHandler;
+    private final LogoutHandler logoutHandler;
 
     public AuthController(
-        IHandler<Credentials, AuthenticationResult> authenticateHandler,
-        IHandler<RegisterUserCommand, User> registerHandler,
-        IHandler<RefreshTokenCommand, AuthenticationResult> refreshTokenHandler,
-        IHandler<LogoutCommand, Void> logoutHandler)
+        AuthenticateHandler authenticateHandler,
+        RegisterHandler registerHandler,
+        RefreshTokenHandler refreshTokenHandler,
+        LogoutHandler logoutHandler)
     {
         this.authenticateHandler = authenticateHandler;
         this.registerHandler = registerHandler;
@@ -48,7 +51,7 @@ public class AuthController
     @PostMapping("/login")
     public ResponseEntity<AuthenticationResponse> login(@Valid @RequestBody LoginRequest request)
     {
-        AuthenticationResult result = authenticateHandler.handle(
+        AuthenticationResult result = authenticateHandler.authenticate(
             new Credentials(request.username(), request.password()));
 
         return ResponseEntity.ok(
@@ -62,7 +65,7 @@ public class AuthController
     @PostMapping("/register")
     public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request)
     {
-        User user = registerHandler.handle(
+        User user = registerHandler.register(
             new RegisterUserCommand(
                 request.username(),
                 request.password(),
@@ -73,8 +76,8 @@ public class AuthController
             new RegisterResponse(
                 user.getId(),
                 user.getUsername(),
-                user.getDisplayName(),
-                user.getEmail(),
+                user.getProfile().getDisplayName(),
+                user.getProfile().getEmail(),
                 user.getRole().name(),
                 user.getStatus().name()));
     }
@@ -82,7 +85,7 @@ public class AuthController
     @PostMapping("/refresh")
     public ResponseEntity<RefreshTokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest request)
     {
-        AuthenticationResult result = refreshTokenHandler.handle(
+        AuthenticationResult result = refreshTokenHandler.refresh(
             new RefreshTokenCommand(request.refreshToken()));
 
         return ResponseEntity.ok(
@@ -99,7 +102,7 @@ public class AuthController
         boolean allSessions = request != null && Boolean.TRUE.equals(request.allSessions());
         String refreshToken = request != null ? request.refreshToken() : null;
 
-        logoutHandler.handle(new LogoutCommand(refreshToken, allSessions));
+        logoutHandler.logout(new LogoutCommand(refreshToken, allSessions));
 
         return ResponseEntity.noContent().build();
     }

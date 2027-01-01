@@ -8,13 +8,12 @@ import io.github.roony11_1.tareas_service.auth.core.application.exceptions.Usern
 import io.github.roony11_1.tareas_service.auth.core.domain.models.RegisterUserCommand;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.StoredCredentials;
 import io.github.roony11_1.tareas_service.auth.core.domain.repository.IStoredCredentialsRepository;
-import io.github.roony11_1.tareas_service.shared.application.IHandler;
 import io.github.roony11_1.tareas_service.users.core.application.identity.IUserIdentityProvider;
 import io.github.roony11_1.tareas_service.users.core.application.registration.IUserRegistrationProvider;
 import io.github.roony11_1.tareas_service.users.core.domain.models.User;
 
 @Service
-public class RegisterHandler implements IHandler<RegisterUserCommand, User>
+public class RegisterHandler
 {
     private final IUserIdentityProvider userIdentityProvider;
     private final IUserRegistrationProvider userRegistrationProvider;
@@ -33,9 +32,8 @@ public class RegisterHandler implements IHandler<RegisterUserCommand, User>
         this.passwordHasher = passwordHasher;
     }
 
-    @Override
     @Transactional
-    public User handle(RegisterUserCommand command)
+    public User register(RegisterUserCommand command)
     {
         if (userIdentityProvider.existsByUsername(command.username()))
             throw new UsernameAlreadyExistsException(command.username());

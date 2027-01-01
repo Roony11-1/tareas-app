@@ -1,5 +1,7 @@
 package io.github.roony11_1.tareas_service.auth.infrastructure.persistence;
 
+import java.util.UUID;
+
 import org.hibernate.annotations.Immutable;
 
 import jakarta.persistence.Column;
@@ -24,6 +26,9 @@ public class OAuth2AuthorizationEntity
     @Column(name = "principal_name", nullable = false, length = 200)
     private String principalName;
 
+    @Column(name = "user_id")
+    private UUID userId;
+
     protected OAuth2AuthorizationEntity()
     {
     }
@@ -36,5 +41,10 @@ public class OAuth2AuthorizationEntity
     public String getPrincipalName()
     {
         return principalName;
+    }
+
+    public UUID getUserId()
+    {
+        return userId;
     }
 }

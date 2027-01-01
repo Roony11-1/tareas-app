@@ -23,26 +23,28 @@ import org.springframework.security.oauth2.server.authorization.token.OAuth2Toke
 import org.springframework.stereotype.Service;
 
 import io.github.roony11_1.tareas_service.auth.core.application.exceptions.InvalidTokenException;
+import io.github.roony11_1.tareas_service.auth.core.application.sessions.AuthorizationSessionService;
 import io.github.roony11_1.tareas_service.auth.core.application.tokens.TokenIssuanceService;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.AuthenticationResult;
 import io.github.roony11_1.tareas_service.auth.core.domain.models.RefreshTokenCommand;
-import io.github.roony11_1.tareas_service.shared.application.IHandler;
 import io.github.roony11_1.tareas_service.users.core.application.identity.IUserIdentityProvider;
 import io.github.roony11_1.tareas_service.users.core.application.identity.UserIdentity;
 
 @Service
-public class RefreshTokenHandler implements IHandler<RefreshTokenCommand, AuthenticationResult>
+public class RefreshTokenHandler
 {
     private final OAuth2AuthorizationService authorizationService;
     private final AuthenticationProvider refreshTokenProvider;
     private final TokenIssuanceService tokenIssuanceService;
     private final IUserIdentityProvider userIdentityProvider;
+    private final AuthorizationSessionService authorizationSessions;
 
     public RefreshTokenHandler(
         OAuth2AuthorizationService authorizationService,
         OAuth2TokenGenerator<? extends OAuth2Token> tokenGenerator,
         TokenIssuanceService tokenIssuanceService,
-        IUserIdentityProvider userIdentityProvider)
+        IUserIdentityProvider userIdentityProvider,
+        AuthorizationSessionService authorizationSessions)
     {
         this.authorizationService = authorizationService;
         this.refreshTokenProvider = new OAuth2RefreshTokenAuthenticationProvider(
@@ -50,10 +52,10 @@ public class RefreshTokenHandler implements IHandler<RefreshTokenCommand, Authen
             tokenGenerator);
         this.tokenIssuanceService = tokenIssuanceService;
         this.userIdentityProvider = userIdentityProvider;
+        this.authorizationSessions = authorizationSessions;
     }
 
-    @Override
-    public AuthenticationResult handle(RefreshTokenCommand command)
+    public AuthenticationResult refresh(RefreshTokenCommand command)
     {
         String refreshToken = command.refreshToken();
         if (refreshToken == null || refreshToken.isBlank())
@@ -95,6 +97,8 @@ public class RefreshTokenHandler implements IHandler<RefreshTokenCommand, Authen
 
             OAuth2AccessToken accessToken = result.getAccessToken();
             OAuth2RefreshToken newRefreshToken = result.getRefreshToken();
+
+            authorizationSessions.assignUserId(authorization.getId(), identity.id());
 
             return new AuthenticationResult(
                 identity.id(),

@@ -1,3 +1,4 @@
+
 package io.github.roony11_1.tareas_service.users.core.domain.models;
 
 import jakarta.persistence.*;
@@ -5,6 +6,8 @@ import jakarta.persistence.*;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
+
+import org.hibernate.annotations.CreationTimestamp;
 
 @Entity
 @Table(name = "users")
@@ -25,13 +28,11 @@ public class User
     @Column(nullable = false, length = 20)
     private GlobalRole role;
 
-    @Column(name = "display_name", length = 100)
-    private String displayName;
-
-    @Column(length = 255, unique = true)
-    private String email;
+    @Embedded
+    private UserProfile profile;
 
     @Column(name = "created_at", nullable = false)
+    @CreationTimestamp
     private Instant createdAt;
 
     @Column(name = "deleted_at")
@@ -58,16 +59,20 @@ public class User
 
         this.id = UUID.randomUUID();
         this.username = username;
-        this.displayName = displayName;
-        this.email = email;
+        this.profile = new UserProfile(displayName, email);
         this.role = Objects.requireNonNull(role, "role is required");
         this.status = Objects.requireNonNull(status, "status is required");
-        this.createdAt = Instant.now();
     }
 
     public static User register(String username, String displayName, String email)
     {
-        return new User(username, displayName, email, GlobalRole.USER, UserStatus.ACTIVE);
+        return new User(
+            username,
+            displayName,
+            email,
+            GlobalRole.USER,
+            UserStatus.ACTIVE
+        );
     }
 
     public UUID getId()
@@ -90,14 +95,9 @@ public class User
         return role;
     }
 
-    public String getDisplayName()
+    public UserProfile getProfile()
     {
-        return displayName;
-    }
-
-    public String getEmail()
-    {
-        return email;
+        return profile;
     }
 
     public Instant getCreatedAt()

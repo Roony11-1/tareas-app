@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @Entity
@@ -27,6 +28,11 @@ public class StoredCredentials
     {
         this.userId = userId;
         this.passwordHash = passwordHash;
+    }
+
+    public void changePassword(String passwordHash)
+    {
+        this.passwordHash = Objects.requireNonNull(passwordHash,"passwordHash is required");
     }
 
     public UUID getUserId()
